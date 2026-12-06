@@ -4,6 +4,7 @@
 ** short-term
 
    - Help should show description of current display and comment if appropriate
+   - Ship with player image if possible by copyright and display image attribution 
      
 ** long-term
    

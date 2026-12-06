@@ -72,6 +72,7 @@ $remote_jamming_ps_rs = "#{$datadir}/remote_jamming_pause_resume"
 Dir["#{$datadir}/**/starred.yaml"].each {|s| FileUtils.rm s}
 # This will make harpwise look into $datadir
 ENV['HARPWISE_TESTING'] = '1'
+ENV.delete('HARPWISE_COMMAND')
 
 Dir.chdir(`git rev-parse --show-toplevel`.chomp)
 
@@ -2188,7 +2189,7 @@ do_test 'id-56: forward and back in help' do
   tms :ENTER
   wait_for_start_of_pipeline
   tms 'h'
-  expect { screen[6]['Full documentation at   https://marcihm.github.io/harpwise'] }
+  expect { screen[7]['Full documentation at   https://marcihm.github.io/harpwise'] }
   tms ' '
   expect { screen[4]['pause and continue'] }
   tms ' '
@@ -2905,14 +2906,37 @@ do_test 'id-86c: print jams' do
   kill_session
 end
 
-do_test 'id-87: player info in listen' do
+do_test 'id-87: player info in listen (in a row)' do
   new_session
   tms 'harpwise listen c'
   tms :ENTER
   sleep 60
   tms 'p'
   sleep 1
-  expect { screen.any? {|l| l["Press any key to go back to mode 'listen'"] }}
+  expect { screen.any? {|l| l["Press 'n' or 'p' for next player or any other key to go back"] }}
+  tms 'n'
+  sleep 1
+  tms 'q'
+  sleep 1
+  tms 'q'
+  dump = read_testing_dump('end')
+  expect { dump[:testing_custom_array].sort.uniq.length == 2 }
+  kill_session
+end
+
+do_test 'id-87a: immediate player info in listen (again and again)' do
+  new_session
+  tms 'harpwise listen c'
+  tms :ENTER
+  4.times do
+    tms 'p'
+    expect { screen.any? {|l| l["Press 'n' or 'p' for next player or any other key to go back"] }}
+    tms ' '
+    sleep 0.5
+  end
+  tms 'q'
+  dump = read_testing_dump('end')
+  expect { dump[:testing_custom_array].sort.uniq.length == 4 }
   kill_session
 end
 
@@ -3891,7 +3915,6 @@ end
 do_test 'id-131: check invocation logging' do
   idir = "#{$datadir}/invocations"
   ifile = "#{idir}/richter_tools_chart"
-  ENV.delete('HARPWISE_COMMAND')
   cmd = 'harpwise tools chart'
   new_session
   FileUtils.rm_r(idir) if File.exist?(idir)
@@ -4073,7 +4096,7 @@ end
 do_test 'id-135: use harpwise jamming and listen as advised by its usage' do
   new_session
   # get suggested commands from usage message
-  tms "harpwise jamming >#{$testing_output_file}"
+  tms "unset HARPWISE_COMMAND; harpwise jamming >#{$testing_output_file}"
   tms :ENTER
   wait_for_end_of_harpwise
   lines = File.read($testing_output_file).lines

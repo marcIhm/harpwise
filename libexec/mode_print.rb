@@ -543,7 +543,7 @@ module ModePrint
 
     if args.length == 0
       Text::puts_underlined 'Players known to harpwise'
-      $players.all.each {|p| puts '  ' + p + "\e[0m"}
+      $players.all_names.each {|p| puts '  ' + p + "\e[0m"}
       puts
       puts "\e[2m  r,random: pick one of these at random"
       puts '  l,last: last player (if any) featured in listen'
@@ -553,10 +553,10 @@ module ModePrint
       puts "- You may add your own pictures to already created subdirs of\n    #{$dirs[:players_pictures]}"
       puts "- Players, which do not have all details yet, are dimmed\e[0m"
       puts
-      puts "#{$players.all_with_details.length} players with details; specify a single name (or part of) to read details."
+      puts "#{$players.all_names.length} players with details; specify a single name (or part of) to read details."
 
     elsif args.length == 1 && 'random'.start_with?(args[0])
-      print_player $players.structured[$players.all_with_details.sample]
+      print_player $players.structured[$players.all_names.sample]
 
     elsif args.length == 1 && 'last'.start_with?(args[0])
       if $pers_data['players_last']
@@ -572,7 +572,7 @@ module ModePrint
 
     elsif args.length == 1 && 'all'.start_with?(args[0])
 
-      all_players = $players.all_with_details.shuffle
+      all_players = $players.all_names.shuffle
       all_players.each_with_index do |name, idx|
         puts
         puts
@@ -588,7 +588,7 @@ module ModePrint
         Interact::make_term_cooked
       end
       puts
-      puts "#{$players.all_with_details.length} players with their details."
+      puts "#{$players.all_names.length} players with their details."
 
     else
 
@@ -665,42 +665,38 @@ module ModePrint
     # from Text::puts_underlined
     lines = 3
     twidth = 0
-    if $players.has_details?[player['name']]
-      unless player['image']
-        puts "\e[4A"
-        ['no image yet', 'see below on how', 'to add one'].each do |line|
-          puts "\e[#{$term_width - 6 - line.length}C\e[0m\e[2m#{line}\e[0m"
-        end
+    unless player['image']
+      puts "\e[4A"
+      ['no image yet', 'see below on how', 'to add one'].each do |line|
+        puts "\e[#{$term_width - 6 - line.length}C\e[0m\e[2m#{line}\e[0m"
       end
-      $players.all_groups.each do |group|
-        next if group == 'name' || player[group].length == 0
-        next if group == 'sources'
-
-        puts "\e[32m#{group.capitalize}:\e[0m"
-        lines += 1
-        player[group].each do |line|
-          txt = "  #{line}"
-          if highlight
-            highlight.each do |hl|
-              txt.gsub!(/(#{Regexp.escape(hl)})/i) {|match| "\e[0m\e[7m\e[92m" + match + "\e[0m"}
-            end
-          end
-          puts txt
-          lines += 1
-          twidth = [twidth, txt.length].max
-        end
-      end
-      puts "\e[2mSources and Search (mb download images):"
-      player['sources'].each do |line|
-        puts "  #{line}"
-        lines += 1
-      end
-      puts "  \e[2mhttps://www.google.com/search?q=" + player['name'].downcase.tr('"', '').split.join('+') + "\e[0m"
-
-      $players.show_picture(player['image'], player['name'], in_loop, lines, twidth)
-    else
-      puts "\n\e[2mNot enough details known yet.\e[0m"
     end
+    $players.all_groups.each do |group|
+      next if group == 'name' || player[group].length == 0
+      next if group == 'sources'
+
+      puts "\e[32m#{group.capitalize}:\e[0m"
+      lines += 1
+      player[group].each do |line|
+        txt = "  #{line}"
+        if highlight
+          highlight.each do |hl|
+            txt.gsub!(/(#{Regexp.escape(hl)})/i) {|match| "\e[0m\e[7m\e[92m" + match + "\e[0m"}
+          end
+        end
+        puts txt
+        lines += 1
+        twidth = [twidth, txt.length].max
+      end
+    end
+    puts "\e[2mSources and Search (mb download images):"
+    player['sources'].each do |line|
+      puts "  #{line}"
+      lines += 1
+    end
+    puts "  \e[2mhttps://www.google.com/search?q=" + player['name'].downcase.tr('"', '').split.join('+') + "\e[0m"
+
+    $players.show_picture(player['image'], player['name'], in_loop, lines, twidth)
   end
 
   def print_lick_progs pnames

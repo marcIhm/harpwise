@@ -1147,7 +1147,7 @@ class Volume
 end
 
 class FamousPlayers
-  attr_reader :structured, :printable, :all_groups, :stream_current, :text_width
+  attr_reader :structured, :printable, :all_groups, :stream_current, :text_width, :current_name
 
   def initialize
     @lines_pool = ['',
@@ -1155,14 +1155,11 @@ class FamousPlayers
                    "(use 'p' or 'harpwise print players' to read them on their own)"]
     @lines_pool_last = nil
     @lines_pool_when = Time.now.to_f - 1000
-    @stream_current = nil
+    @current_name = nil
     @structured = Hash.new
     @printable = Hash.new
     @names = Array.new
-    @has_details = Hash.new
-    @with_details = Array.new
     @all_groups = %w[name bio notes songs sources]
-    @all_text_width = 0
 
     pfile = "#{$dirs[:install]}/resources/players.org"
     #
@@ -1219,7 +1216,7 @@ class FamousPlayers
       elsif md = line.match(/^ +-(.*)$/)
         inner << [md[1].strip]
       else
-        raise "Internal error: not in list, #{pfile}, line #{lno}" if inner.length == 0
+        raise "Internal error: found nonempty line but parser is not in list, #{pfile}, line #{lno}: '#{line.chomp}'" if inner.length == 0
 
         inner[-1] << line.strip
       end
@@ -1232,7 +1229,6 @@ class FamousPlayers
       raise "Internal error: Name '#{name}' given for\n#{info}\nhas already appeared for \n#{structured[name]}" if @structured[name]
 
       pplayer = [name]
-      @has_details[name] = true
 
       # print information in order given by @all_groups
       lcount = 0
@@ -1240,7 +1236,7 @@ class FamousPlayers
         lines = info[group] || []
         next if group == 'name'
 
-        @has_details[name] = false if lines.length == 0
+        err "Internal error: No details provided for player #{name}, group #{group}" if lines.length == 0
         sorted_info[group] = lines
         next if group == 'image'
         next if group == 'sources'
@@ -1248,7 +1244,6 @@ class FamousPlayers
         lines.each do |l|
           gl = "#{group.capitalize}: #{l}"
           lcount += 1
-          @all_text_width = [@all_text_width, l.length].max
           pplayer << "(about #{info['name']})" if lcount % 4 == 0
           pplayer.append(gl)
         end
@@ -1278,7 +1273,6 @@ class FamousPlayers
 
       @structured[name] = sorted_info
       @printable[name] = pplayer
-      @with_details << name if @has_details[name]
       @names << name
     end
   end
@@ -1289,53 +1283,70 @@ class FamousPlayers
     @names.each do |name|
       result_in_names << name if parts.all? {|pa| name.downcase[pa.downcase]}
     end
-    @with_details.each do |name|
+    @names.each do |name|
       result_in_printable << name if parts.all? {|pa| @printable[name].any? {|pr| pr.downcase[pa.downcase]}}
     end
     result_in_printable -= result_in_names
     [result_in_names, result_in_printable]
   end
 
-  def all
+  def all_names
     @names
   end
 
-  def all_with_details
-    @with_details
+  def skip_ahead
+    if $players.current_name
+      skip_to_next_player
+    else
+      # we are still displaying intro, so simply reset pool which does not insert intro
+      line_stream_current reset: true
+    end
+    @lines_pool_when = Time.now.to_f
   end
 
-  def has_details?
-    @has_details
+  def line_stream_insert_pause
+    @lines_pool.unshift @lines_pool_last
+    @lines_pool_last = ''
   end
-
-  def line_stream_current
-    if Time.now.to_f - @lines_pool_when > 8
+  
+  def line_stream_current reset: false
+    # return the same line for 8 secs
+    if ( Time.now.to_f - @lines_pool_when > 8 ) || reset
+      @lines_pool = [] if reset
       if @lines_pool.length == 0
         @lines_pool << ['']
-        # We add those players, which have info multiple times to give them
-        # more weight; if all players have info, this does no harm either
-        names = @names.clone
-        names.append(*@with_details) while names.length < 4 * @names.length
-        names.shuffle.each do |name|
+        names = @names.clone.shuffle
+        names.each do |name|
           @lines_pool << nil
           @lines_pool << name
           @lines_pool << @printable[name]
-          @lines_pool << ( @has_details[name] ? ['', ''] : [''] )
+          # extended pause after player
+          @lines_pool << ['', '']
         end
         @lines_pool.flatten!
       end
       @lines_pool_last = @lines_pool.shift
-      unless @lines_pool_last
-        # remember last player
-        @stream_current = name = @lines_pool.shift
-        $pers_data['players_last'] = name if @has_details[name]
-        @lines_pool_last = @lines_pool.shift
+      if !@lines_pool[0] || reset
+        skip_to_next_player
       end
       @lines_pool_when = Time.now.to_f
     end
     @lines_pool_last
   end
 
+  def skip_to_next_player
+    @lines_pool.shift while @lines_pool[0]
+    @lines_pool.shift until @lines_pool[0] || @lines_pool.length == 0
+    if @lines_pool.length == 0
+      line_stream_current reset: true
+    else
+      @current_name = name = @lines_pool.shift
+    end
+    $pers_data['players_last'] = name
+    @lines_pool_last = @lines_pool.shift
+    @lines_pool_when = Time.now.to_f
+  end
+  
   def show_picture file, name, in_loop, txt_lines, txt_width
     # txt_lines and txt_width are only used to compute size of image;
     # txt_width will be handled again further down for pixel images

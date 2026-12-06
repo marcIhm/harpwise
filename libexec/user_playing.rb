@@ -482,23 +482,26 @@ module UserPlaying
 
       if $ctl_mic[:player_details]
         $ctl_mic[:player_details] = false
-        if $players.stream_current
-          system('clear')
+        # skip the intro, which might still be shown
+        $players.skip_ahead unless $players.current_name
+        system('clear')
+        begin
           puts
           Interact::stop_kb_handler
-          ModePrint::print_player($players.structured[$players.stream_current])
+          ModePrint::print_player($players.structured[$players.current_name])
+          $testing_custom_array << $players.current_name if $testing
           Interact::start_kb_handler
           Interact::prepare_term
-          if $opts[:viewer] != 'window' || !$players.structured[$players.stream_current]['image'][0]
-            puts "\n\e[0m\e[2m  Press any key to go back to mode '#{$mode}' ...\e[0m"
+          if $opts[:viewer] != 'window' || !$players.structured[$players.current_name]['image'][0]
+            puts "\n\e[0m\e[2m  Press 'n' or 'p' for next player or any other key to go back ...\e[0m"
             $ctl_kb_queue.clear
-            $ctl_kb_queue.deq
+            key = $ctl_kb_queue.deq
           end
-          $ctl_mic[:redraw] = Set[:clear, :silent]
-          $freqs_queue.clear
-        else
-          $msgbuf.print('Featuring players has not yet started, please stand by ...', 2, 5, :replay)
-        end
+          $players.skip_ahead
+          $players.line_stream_insert_pause
+        end while key == 'n' || key == 'p'
+        $ctl_mic[:redraw] = Set[:clear, :silent]
+        $freqs_queue.clear
       end
 
       if $ctl_mic[:star_lick] && lambda_star_lick

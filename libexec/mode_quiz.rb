@@ -2309,7 +2309,7 @@ module ModeQuiz
 
       begin
         @solution = $players.structured.keys.sample
-      end while @@prevs.include?(@solution) || !$players.has_details?[@solution]
+      end while @@prevs.include?(@solution)
       @@prevs << @solution
       @@prevs.shift if @@prevs.length > 2
 
