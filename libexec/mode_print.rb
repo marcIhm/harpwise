@@ -659,37 +659,29 @@ module ModePrint
 
     txtwidth = 0
     margin = nil
+    cols = Hash.new {|h,k| h[k] = ["\e[0m", "\e[0m"]}
 
     #
-    # Write everything in buffer first and output it later; also see, how image would fit in
+    # Write everything in buffer first and output it later; each buffer-line is pair of Also see, how image would fit in
     #
     
     buff = [ player['name'],
              ('=' * player['name'].length),
              '' ]
-    
+
     $players.all_groups.each do |group|
       next if group == 'name' || player[group].length == 0
       next if group == 'sources'
 
-      buff << "\e[32m#{group.capitalize}:\e[0m"
-      player[group].each do |line|
-        txt = "  #{line}"
-        # do this before adding chars for highlighting
-        txtwidth = [txtwidth, txt.length].max
-        if highlight
-          highlight.each do |hl|
-            txt.gsub!(/(#{Regexp.escape(hl)})/i) {|match| "\e[0m\e[7m\e[92m" + match + "\e[0m"}
-          end
-        end
-        buff << txt
-      end
+      cols[buff.length][0] = "\e[32m"
+      buff << group.capitalize + ':'
+      player[group].each {|line| buff << "  #{line}"}
     end
 
     # calculate only over first screenful
     txt_width = buff[0 .. $term_height + 1].map {|l| l.length}.max
-    margin = $term_width - txt_width
-    
+    margin = $term_width - txt_width - 2
+
     picture_pos = if player['image']
                     min_margin = ( $conf[:chafa_does_ascii] ? 30 : 15 )
                     margin > min_margin ? :margin : :below
@@ -697,30 +689,8 @@ module ModePrint
                     :none
                   end
 
-    margin_txt = case picture_pos
-                 when :none
-                   ['  no image yet; see', '  at bottom on how', '  to add one']
-                 when :below
-                   ['  make term wider', '  to view image', '  in margin']
-                 when :margin
-                   nil
-                 end
-
-    # Insert margin_text into existing lines
-    if margin_txt
-      margin_txt.each_with_index do |mtxt, idx|
-        # alias for an easier read
-        ltxt = buff[idx + 4]
-        buff[idx + 4] += ' ' * ($term_width -
-                                mtxt.length -
-                                ltxt.length +
-                                # adjust text-length according to colouring escapes in captions
-                                ( ltxt["\e"] ? 9 : 0 )) +
-                         mtxt
-      end
-    end
-    
-    buff << "\e[2mContent Sources: "
+    (buff.length .. 200).each {|l| cols[l][0] = "\e[2m"}
+    buff << "Content Sources: "
     buff.append(*player['sources'].map {|l| '  ' + l})
     buff << '  ' + player['image'] if picture_pos != :none
     if picture_pos != :none && player['image_attribution']
@@ -729,11 +699,64 @@ module ModePrint
       buff << "\e[0m"
     end
 
-    if picture_pos == :margin
-      # picture height may extend over whole screen, so make sure, our text does too
-      buff << '' while buff.length < $term_height
+    if picture_pos == :none
+      buff.append("You may store player images to be shown in:",
+                  '  ' + $players.picture_dir_user[player['name']])
     end
+    
+    # we always construct a margin, but it might be empty strings only
+    margin_txt_is_picture = false
+    margin_txt = case picture_pos
+                 when :none
+                   ['  no image yet; see', '  at bottom on how', '  to add one']
+                 when :below
+                   ['  make term wider', '  to view image', '  in margin']
+                 when :margin
+                   if $conf[:chafa_does_ascii]
+                     margin_txt_is_picture = true
+                     Util::sys("chafa --view-size #{margin}x#{$term_height} #{player['image']}").lines.map(&:chomp)
+                   else
+                     []
+                   end
+                 else
+                   err "Internal error: Unknown picture_pos: :#{picture_pos}"
+                 end
 
+    # make sure that buff and margin have the same length
+    buff << '' while buff.length < [$term_height, margin_txt.length].max
+    margin_txt << '' while margin_txt.length < [$term_height, buff.length].max
+
+    # Insert margin_text (might be the image) into existing lines
+    buff.zip(margin_txt).each_with_index do |pair, idx|
+      btxt, mtxt = pair
+      
+      # First do some calculations to fill up
+      
+      fill = $term_width -
+             btxt.length -
+             (margin_txt_is_picture ? (margin - 1) : mtxt.length)
+      if fill >= 0
+        btxt += ' ' * fill
+      else
+        # margin text (most likely image) overlaps with some of our text
+        btxt[fill .. -1] = ''
+      end
+      
+      # Then do the coloring
+      
+      if highlight
+        highlight.each do |hl|
+          btxt.gsub!(/(#{Regexp.escape(hl)})/i) {|match| "\e[0m\e[7m\e[92m" + match + "\e[0m" + cols[idx][0]}
+        end
+      end
+      btxt = cols[idx][0] + btxt + cols[idx][1] + mtxt
+
+      # write back into buff
+      buff[idx] = btxt
+    end
+    
+    #
+    # Now we have the buffer, so now do the output
     #
     # Save and restore for cursor position does not seem to work with chafa, so we need to
     # keep track of cursor line ourselves and therefore need to get and count lines; we also
@@ -746,10 +769,14 @@ module ModePrint
     
     buff.each_with_index do |line, idx|
       print line
-      if heading_line == 1 &&
-         picture_pos == :margin
+      if picture_pos == :margin &&
+         heading_line == 1 
         print "\e[#{heading_line};#{txt_width + 2}H"
-        puts Util::sys("chafa #{player['image']}")
+        if $conf[:chafa_does_ascii]
+          # image has been inserted into text already (see above)
+        else
+          puts Util::sys("chafa --view-size #{margin}x#{$term_height} #{player['image']}")
+        end
         # down to bottom and continue
         print "\e[#{current_line}H"
       end
@@ -765,10 +792,6 @@ module ModePrint
     if picture_pos == :below
       puts Util::sys("chafa #{player['image']}")
       puts "\e[2mPlease find text above image.\e[0m"
-
-    elsif picture_pos == :none
-      puts "\e[2mYou may store player images to be shown in:\n  " + $players.picture_dir_user[player['name']] + "\e[0m"
-
     end
   end
 
