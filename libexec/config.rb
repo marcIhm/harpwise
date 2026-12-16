@@ -45,14 +45,14 @@ module Cfg
     # more keys, than :any_mode.  Remark: update config.ini if the below
     # is extended
     $conf_meta[:sections_keys] = {
-      any_mode: %i[add_scales comment display immediate loop type key scale fast viewer tags_all tags_any drop_tags_all drop_tags_any display_jamming],
+      any_mode: %i[add_scales comment display immediate loop type key scale fast tags_all tags_any drop_tags_all drop_tags_any display_jamming],
       samples: [:auto_synth_db],
       quiz: [:difficulty],
       listen: %i[keyboard_translate keyboard_translate_slot1 keyboard_translate_slot2 keyboard_translate_slot3],
       licks: %i[keyboard_translate keyboard_translate_slot1 keyboard_translate_slot2 keyboard_translate_slot3],
       general: %i[time_slice sharps_or_flats pitch_detection sample_rate]
     }
-    $conf_meta[:deprecated_keys] = %i[alsa_aplay_extra alsa_arecord_extra sox_rec_extra sox_play_extra pref_sig_def]
+    $conf_meta[:deprecated_keys] = %i[alsa_aplay_extra alsa_arecord_extra sox_rec_extra sox_play_extra pref_sig_def viewer]
     $conf_meta[:keys_for_modes] = Set.new($conf_meta[:sections_keys].values.flatten - $conf_meta[:sections_keys][:general])
     $conf_meta[:conversions] = Hash.new {|_h, _k| :to_str}
     $conf_meta[:conversions].merge!({ display: :o2sym, comment: :o2sym,
@@ -196,10 +196,6 @@ module Cfg
                               lick_holes: "Show holes of a lick given via '--lick-prog'",
                               lick_holes_large: 'The same as lick_holes but with large letters' }
 
-    $image_viewers = [{ syn: %w[none], desc: 'Do not view images at all.' },
-                      { syn: %w[pixel-in-terminal pixel], desc: 'View images as pixel-grafic inside your terminal, scrolling along with the text; this requires kitty or img2sixel to be installed.', choose_desc: 'With this option kitty will be tried, if TERM is some form of kitty. In any other case will img2sixel will betrd, which however requires your terminal to support sixel (your mileage may vary).' },
-                      { syn: %w[new-window window], desc: 'Open a new grafical window to show the image; this requires feh to be installed.' },
-                      { syn: %w[char-in-terminal char], desc: 'Render the image with unicode characters; ths requires chafa to be installed.' }]
     # need to define this here, so we may mention it in usage info
     $star_file_template = "#{$dirs[:data]}/licks/%s/starred.yaml"
 
@@ -414,10 +410,11 @@ module Cfg
 
     err err_dirs_equal if $dirs[:install] == $dirs[:data]
 
-    $dirs[:players_pictures] = "#{$dirs[:data]}/players_pictures"
+    $dirs[:players_pictures_user] = "#{$dirs[:data]}/players_pictures"
+    $dirs[:players_pictures_stock] = "#{$dirs[:install]}/players_pictures"
     $dirs[:user_scales] = "#{$dirs[:data]}/scales"
 
-    %i[data players_pictures user_scales].each do |dirsym|
+    %i[data players_pictures_user user_scales].each do |dirsym|
       created = Util::create_dir($dirs[dirsym])
       $dirs_data_created = true if created && dirsym == :data
     end
@@ -611,7 +608,7 @@ module Cfg
 
   def check_installation verbose: false
     # check for some required programs
-    needed_progs = %w[figlet toilet aubiopitch sox stdbuf]
+    needed_progs = %w[figlet toilet aubiopitch sox stdbuf chafa]
     not_found = needed_progs.reject {|x| system("which #{x} >/dev/null 2>&1")}
     err "These programs are needed but cannot be found: \n  #{not_found.join("\n  ")}\nyou may need to install them" if not_found.length > 0
     puts "Found needed programs: #{needed_progs}" if verbose
@@ -680,6 +677,9 @@ module Cfg
     conf[:term_min_width] = 75
     conf[:term_min_height] = 24
 
+    # chafas choice in our terminal; images can be either displayed as ascii or as pixels
+    conf[:chafa_does_ascii] = Util::sys("chafa #{$dirs[:install]}/resources/1x1.jpg --symbols space --colors none")[0] == ' '
+    
     # Handle some special cases
     # gracefully handle common plural/singular-mingling
     conf[:sharps_or_flats] = :sharps if conf[:sharps_or_flats] == :sharp

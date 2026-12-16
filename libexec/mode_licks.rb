@@ -224,13 +224,9 @@ module ModeLicks
           end
         end
 
-        # get current cursor line; will be used as bottom of two lines
-        # for messages as long as listen-perspective has not been set up
-        # yet
-        print "\e[6n"
-        reply = ''
-        reply += STDIN.gets(1) while reply[-1] != 'R'
-        oride_l_message2 = reply.match(/^.*?([0-9]+)/)[1].to_i - 1
+        # current cursor line will be used as bottom of two lines for messages as long as
+        # listen-perspective has not been set up yet
+        oride_l_message2 = Interact::get_cursor_line
 
         # complete term init
         Interact::make_term_immediate

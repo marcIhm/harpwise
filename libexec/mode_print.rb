@@ -537,10 +537,6 @@ module ModePrint
   def print_players args
     puts
 
-    # If we have an external viewer (like feh), we get an exception on
-    # ctrl-c otherwise
-    Thread.report_on_exception = false
-
     if args.length == 0
       Text::puts_underlined 'Players known to harpwise'
       $players.all_names.each {|p| puts '  ' + p + "\e[0m"}
@@ -550,7 +546,7 @@ module ModePrint
       puts "  a,all: all players shuffled in a loop\n\n"
       puts 'Remarks:'
       puts '- Most information is taken from Wikipedia; sources are provided.'
-      puts "- You may add your own pictures to already created subdirs of\n    #{$dirs[:players_pictures]}"
+      puts "- You may add your own pictures to already created subdirs of\n    #{$dirs[:players_pictures_user]}"
       puts "- Players, which do not have all details yet, are dimmed\e[0m"
       puts
       puts "#{$players.all_names.length} players with details; specify a single name (or part of) to read details."
@@ -577,8 +573,7 @@ module ModePrint
         puts
         puts
         print_player $players.structured[name], in_loop: true
-        next unless idx + 1 < all_players.length &&
-                    ( $opts[:viewer] != 'window' || !$players.structured[name]['image'] )
+        next unless idx + 1 < all_players.length && !$players.structured[name]['image']
 
         Interact::make_term_immediate
         puts
@@ -661,42 +656,120 @@ module ModePrint
   end
 
   def print_player player, highlight: nil, in_loop: false
-    Text::puts_underlined player['name']
-    # from Text::puts_underlined
-    lines = 3
-    twidth = 0
-    unless player['image']
-      puts "\e[4A"
-      ['no image yet', 'see below on how', 'to add one'].each do |line|
-        puts "\e[#{$term_width - 6 - line.length}C\e[0m\e[2m#{line}\e[0m"
-      end
-    end
+
+    txtwidth = 0
+    margin = nil
+
+    #
+    # Write everything in buffer first and output it later; also see, how image would fit in
+    #
+    
+    buff = [ player['name'],
+             ('=' * player['name'].length),
+             '' ]
+    
     $players.all_groups.each do |group|
       next if group == 'name' || player[group].length == 0
       next if group == 'sources'
 
-      puts "\e[32m#{group.capitalize}:\e[0m"
-      lines += 1
+      buff << "\e[32m#{group.capitalize}:\e[0m"
       player[group].each do |line|
         txt = "  #{line}"
+        # do this before adding chars for highlighting
+        txtwidth = [txtwidth, txt.length].max
         if highlight
           highlight.each do |hl|
             txt.gsub!(/(#{Regexp.escape(hl)})/i) {|match| "\e[0m\e[7m\e[92m" + match + "\e[0m"}
           end
         end
-        puts txt
-        lines += 1
-        twidth = [twidth, txt.length].max
+        buff << txt
       end
     end
-    puts "\e[2mSources and Search (mb download images):"
-    player['sources'].each do |line|
-      puts "  #{line}"
-      lines += 1
-    end
-    puts "  \e[2mhttps://www.google.com/search?q=" + player['name'].downcase.tr('"', '').split.join('+') + "\e[0m"
 
-    $players.show_picture(player['image'], player['name'], in_loop, lines, twidth)
+    # calculate only over first screenful
+    txt_width = buff[0 .. $term_height + 1].map {|l| l.length}.max
+    margin = $term_width - txt_width
+    
+    picture_pos = if player['image']
+                    min_margin = ( $conf[:chafa_does_ascii] ? 30 : 15 )
+                    margin > min_margin ? :margin : :below
+                  else
+                    :none
+                  end
+
+    margin_txt = case picture_pos
+                 when :none
+                   ['  no image yet; see', '  at bottom on how', '  to add one']
+                 when :below
+                   ['  make term wider', '  to view image', '  in margin']
+                 when :margin
+                   nil
+                 end
+
+    # Insert margin_text into existing lines
+    if margin_txt
+      margin_txt.each_with_index do |mtxt, idx|
+        # alias for an easier read
+        ltxt = buff[idx + 4]
+        buff[idx + 4] += ' ' * ($term_width -
+                                mtxt.length -
+                                ltxt.length +
+                                # adjust text-length according to colouring escapes in captions
+                                ( ltxt["\e"] ? 9 : 0 )) +
+                         mtxt
+      end
+    end
+    
+    buff << "\e[2mContent Sources: "
+    buff.append(*player['sources'].map {|l| '  ' + l})
+    buff << '  ' + player['image'] if picture_pos != :none
+    if picture_pos != :none && player['image_attribution']
+      buff << "Image Attribution:"
+      buff.append(*player['image_attribution'].map {|l| '  ' + l})
+      buff << "\e[0m"
+    end
+
+    if picture_pos == :margin
+      # picture height may extend over whole screen, so make sure, our text does too
+      buff << '' while buff.length < $term_height
+    end
+
+    #
+    # Save and restore for cursor position does not seem to work with chafa, so we need to
+    # keep track of cursor line ourselves and therefore need to get and count lines; we also
+    # simulate (kind of) scrolling. We count starting from one, just as the terminal itself.
+    #
+    Interact::prepare_term
+    heading_line = current_line = initial_line = Interact::get_cursor_line
+    Interact::sane_term
+    scrolling = false
+    
+    buff.each_with_index do |line, idx|
+      print line
+      if heading_line == 1 &&
+         picture_pos == :margin
+        print "\e[#{heading_line};#{txt_width + 2}H"
+        puts Util::sys("chafa #{player['image']}")
+        # down to bottom and continue
+        print "\e[#{current_line}H"
+      end
+      puts
+      if scrolling
+        heading_line -= 1
+      else
+        current_line += 1
+      end
+      scrolling = true if current_line == $term_height
+    end
+
+    if picture_pos == :below
+      puts Util::sys("chafa #{player['image']}")
+      puts "\e[2mPlease find text above image.\e[0m"
+
+    elsif picture_pos == :none
+      puts "\e[2mYou may store player images to be shown in:\n  " + $players.picture_dir_user[player['name']] + "\e[0m"
+
+    end
   end
 
   def print_lick_progs pnames

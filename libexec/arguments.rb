@@ -138,9 +138,6 @@ module Args
        [Set[:print, :samples, :tools, :jamming], {
          brief: %w[--brief -b]
        }],
-       [Set[:listen, :print, :quiz], {
-         viewer: %w[--viewer]
-       }],
        [Set[:licks, :play], {
          holes: %w[--holes],
          iterate: %w[-i --iterate],
@@ -240,7 +237,6 @@ module Args
     end
     opts[:time_slice] ||= $conf[:time_slice]
     opts[:difficulty] ||= $conf[:difficulty]
-    opts[:viewer] ||= $conf[:viewer]
     opts[:sharps_or_flats] ||= $conf[:sharps_or_flats]
 
     # remember for later, which options have been given explicitly instead
@@ -335,17 +331,6 @@ module Args
     if opts[:min_holes]
       err "Option '--min-holes' needs an integer argument, not '#{opts[:min_holes]}'; #{$for_usage}" unless opts[:min_holes].to_s.match?(/^\d+$/)
       opts[:min_holes] = opts[:min_holes].to_i
-    end
-
-    if opts[:viewer]
-      if !$image_viewers.map {|vwr| vwr[:syn]}.flatten.include?(opts[:viewer])
-        vwrs_desc = get_viewers_desc
-        err "Option or config '--viewer' cannot be '#{opts[:viewer]}'; rather use any of:\n#{vwrs_desc}\n"
-      else
-        opts[:viewer] = $image_viewers.find {|vwr| vwr[:syn].include?(opts[:viewer])}[:syn][-1]
-      end
-    else
-      opts[:viewer] = 'none'
     end
 
     err "Options '--sharps' and '--flats' may not be given at the same time" if opts[:sharps] && opts[:flats]
@@ -984,21 +969,5 @@ module Args
     err "Invalid keyboard translation: these keys appear both as from- and to-keys (i.e. on both sides of the '='-sign) (in #{cite}): #{in_both.join(',')}. #{should_form}" if in_both.length > 0
 
     kb_trs
-  end
-
-  def get_viewers_desc
-    $image_viewers.map do |vwrs|
-      '  - ' +
-        if vwrs[:syn].length == 1
-          vwrs[:syn][0] + ':'
-        else
-          "#{vwrs[:syn][0]}  or  #{vwrs[:syn][1]}:"
-        end + "\n" + Text::wrap_words('      ', vwrs[:desc].split, ' ', width: 70) +
-        if vwrs[:choose_desc]
-          "\n" + Text::wrap_words('      ', vwrs[:choose_desc].split, ' ', width: 70)
-        else
-          ''
-        end
-    end.join("\n")
   end
 end

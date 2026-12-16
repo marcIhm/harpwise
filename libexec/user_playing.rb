@@ -492,7 +492,7 @@ module UserPlaying
           $testing_custom_array << $players.current_name if $testing
           Interact::start_kb_handler
           Interact::prepare_term
-          if $opts[:viewer] != 'window' || !$players.structured[$players.current_name]['image'][0]
+          if !$players.structured[$players.current_name]['image'][0]
             puts "\n\e[0m\e[2m  Press 'n' or 'p' for next player or any other key to go back ...\e[0m"
             $ctl_kb_queue.clear
             key = $ctl_kb_queue.deq

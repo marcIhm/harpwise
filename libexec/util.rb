@@ -1147,7 +1147,7 @@ class Volume
 end
 
 class FamousPlayers
-  attr_reader :structured, :printable, :all_groups, :stream_current, :text_width, :current_name
+  attr_reader :structured, :printable, :all_groups, :stream_current, :text_width, :current_name, :picture_dir_user
 
   def initialize
     @lines_pool = ['',
@@ -1256,20 +1256,42 @@ class FamousPlayers
         pplayer << "Featured #{name}"
       end
       pplayer.each do |line|
-        min = $conf[:term_min_width] - 10
+        min = $conf[:term_min_width] - 2
         raise "Internal error: This line from #{pfile} has #{line.length} chars, which is more than maximum of #{min}: '#{line}'" if line.length > min
       end
 
       # handle pictures
-      picture_dir = $dirs[:players_pictures] + '/' +
-                    name.gsub(/[^\w\s-]+/, '').gsub(/\s+/, '_')
-      FileUtils.mkdir(picture_dir) unless File.directory?(picture_dir)
-      sorted_info['image'] = Dir[picture_dir + '/*'].
-                             # convenient for wsl2
-                             reject {_1.end_with?('Zone.Identifier')}
-                                                    .sample
-      @picture_dirs ||= Hash.new
-      @picture_dirs[name] = picture_dir
+      player_dir = name.gsub(/[^\w\s-]+/, '').gsub(/\s+/, '_')
+      pic_dirs = [$dirs[:players_pictures_user] + '/' + player_dir,
+                  $dirs[:players_pictures_stock] + '/' + player_dir]
+      Dir[pic_dirs[1] + '/*'].each_slice(2) do |pair|
+        # Be picky for stock images
+        err "Internal error: no attribution-file (with added '.attribution') found for image file #{pair[0]}" if pair[0] + '.attribution' != pair[1]
+      end
+                    
+      [0, 1].each {|i| FileUtils.mkdir(pic_dirs[i]) unless File.directory?(pic_dirs[i])}
+      sorted_info['image'] = [0, 1].map {|i| Dir[pic_dirs[i] + '/*']}.flatten.
+                               # convenient for wsl2
+                               reject {_1.end_with?('Zone.Identifier')}.
+                               reject {_1.end_with?('.attribution')}.
+                               sample
+      attr_file = sorted_info['image'] ? sorted_info['image'] +  '.attribution' : nil
+      # Read and check attribution; ignore for user-supplied pictures
+      if attr_file && File.exist?(attr_file) && !sorted_info['image'].start_with?(pic_dirs[0])
+        attr_lines = File.read(attr_file).lines.map do |line|
+          line.gsub(/[^[:print:]]/,'').gsub(/\s+/,' ').gsub(/^\s+/,'').gsub(/\s+$/,'')
+        end.reject {|l| l == ''}
+        err "Internal error:  attribution-file #{attr_file} has #{attr_lines.length} lines, which is more than allowed maximum of 3" if attr_lines.length > 3
+        [[0,'Source:'], [1,'License:'], [2,'Attribution:']].each do |idx, prefix|
+          # Attribution-line optional, e.g. if e.g. in public domain
+          next if idx == 2 && !attr_lines[2]
+          err "Internal error: line #{idx} in attribution-file #{attr_file} does not start with required prefix '#{prefix}'" unless attr_lines[idx].start_with?(prefix)
+          err "Internal error: attribution-file #{attr_file} contains line longer than allowed maximum of #{$conf[:term_min_width]}: '#{attr_lines[idx]}'" if idx != 0 && attr_lines[idx].length > $conf[:term_min_width]
+        end
+        sorted_info['image_attribution'] = attr_lines
+      end
+      @picture_dir_user ||= Hash.new
+      @picture_dir_user[name] = pic_dirs[0]
 
       @structured[name] = sorted_info
       @printable[name] = pplayer
@@ -1345,137 +1367,6 @@ class FamousPlayers
     $pers_data['players_last'] = name
     @lines_pool_last = @lines_pool.shift
     @lines_pool_when = Time.now.to_f
-  end
-  
-  def show_picture file, name, in_loop, txt_lines, txt_width
-    # txt_lines and txt_width are only used to compute size of image;
-    # txt_width will be handled again further down for pixel images
-
-    # add two spaces of indent plus safety margin
-    txt_width += 3
-    # three more lines (adding to those, that have already been printed) will
-    # be printed below
-    txt_lines += 2
-    puts "\e[0m\e[2mImage:\e[0m"
-
-    unless file
-      puts "\e[2m  You may store player images to be shown in:\n    #{@picture_dirs[name]}\e[0m"
-      return
-    end
-
-    case $opts[:viewer]
-
-    when 'none'
-
-      puts "\e[2m  (to view the image, set option or config '--viewer')\e[0m"
-      nil
-
-    when 'window'
-
-      check_needed_viewer_progs %w[xwininfo feh]
-
-      puts "\e[2m  #{file}\e[0m"
-      if in_loop
-        puts "\e[2m  Viewing image with feh, type 'q' for next, type ctrl-c in terminal to quit\e[0m"
-      else
-        puts "\e[2m  Viewing image with feh, type 'q' to quit\e[0m"
-      end
-      Util::sys('xwininfo -root')
-      sw = Util::sys('xwininfo -root').lines.find {|l| l['Width']}.scan(/\d+/)[0].to_i
-      pw, ph = Util::sys("feh -l #{file}").lines[1].split.slice(2, 2).map(&:to_i)
-      scale = $conf[:viewer_scale_to].to_f / ( pw > ph ? ph : pw )
-      command = "feh -Z --borderless --geometry #{(pw * scale).to_i}x#{(ph * scale).to_i}+#{(sw - pw * scale - 100).to_i}+100 #{file}"
-      Util::sys command
-      puts command if $opts[:debug]
-
-    when 'char'
-
-      check_needed_viewer_progs %w[chafa]
-
-      puts "\e[2m  #{file}\e[0m"
-      puts Util::sys("chafa -f symbols #{file}")
-
-    when 'pixel'
-
-      # get term size in characters
-      cheight_term, cwidth_term = `stty size`.split.map(&:to_i)
-      # avoid picture beeing too large by limiting its available space
-      txt_width = [txt_width, cwidth_term * 2.0 / 3].max.to_i
-      puts "\e[2m  #{file}\e[0m"
-
-      if ENV['TERM']['kitty']
-
-        check_needed_viewer_progs %w[kitty]
-        if cwidth_term > txt_width * 1.25
-          # enough room to show image right beside text
-          print "\e[s"
-          sleep 2
-          puts Util::sys("kitty +kitten icat --stdin=no --scale-up --z-index -1 --place #{cwidth_term - txt_width}x#{cheight_term}@#{txt_width}x#{cheight_term - txt_lines} --align right #{file}")
-          print "\e[u"
-        else
-          # not enough room, place image below text
-          (cheight_term / 2).times {puts}
-          print "\e[s"
-          puts Util::sys("kitty +kitten icat --stdin=no --scale-up --z-index -1 --place #{cwidth_term}x#{cheight_term / 2}@0x#{cheight_term / 2} --align left #{file}")
-          print "\e[u"
-        end
-
-      else
-        # we hope for sixel support
-
-        check_needed_viewer_progs %w[img2sixel]
-
-        # get pixel width of one character cell.
-
-        # Note, for windows terminal: This will always return 10x20 (i.e. 1:2) regardless of
-        # chosen font (by design of the sixel-feature in windows-terminal); and as the
-        # picture takes up character cells according to its own pixel-size and this assumed
-        # pixel-size of a character cell, the aspect ratio of an image might be wrong, if
-        # the current font has an actual aspect ratio, that differs from 1:2. As a result
-        # pictures are shown stretched horizontally if the font is e.g. "Lucida Console"
-        # (which has a more quadratic character cell), even though the command img2sixel
-        # below uses only the width-argument and therefore places no constraints on the
-        # aspect ratio of the image.
-        Interact::prepare_term
-        reply = ''
-        begin
-          Timeout.timeout(0.5) do
-            print "\e[16t"
-            reply += STDIN.gets(1) while reply[-1] != 't'
-          end
-        rescue Timeout::Error
-          puts "\nCannot get pixel-dimension of character cell; displaying pixel images inline might not work.\nPlease try a terminal with sixel-support or a different value for option '--viewer'; use '--viewer x' to see choices."
-          puts
-          return
-        end
-        Interact::sane_term
-        Kernel.print "\e[?25h"  ## show cursor
-        mdata = reply.match(/^.*?([0-9]+);([0-9]+);([0-9]+)/)
-        pwidth_cell = mdata[3]
-        pheight_cell = mdata[2]
-        pwidth_img = pwidth_cell.to_i * [cwidth_term - txt_width, cwidth_term * 0.5].min.to_i
-
-        if cwidth_term > txt_width * 1.25
-          # enough room to show image right beside text
-          # move up and right
-          print "\e[s\e[#{txt_lines}F\e[#{txt_width}G"
-          puts Util::sys("img2sixel --width #{pwidth_img} #{file}")
-          print "\e[u"
-          Interact::sane_term
-        else
-          # not enough room, place image below text
-          puts Util::sys("img2sixel --height #{pheight_cell.to_i * cheight_term / 2} #{file}")
-          Interact::sane_term
-        end
-      end
-    else
-      err "Internal error: Unknown viewer: '#{$opts[:viewer]}'"
-    end
-  end
-
-  def check_needed_viewer_progs needed
-    not_found = needed.reject {|x| system("which #{x} >/dev/null 2>&1")}
-    err "These programs are needed to view player images with method '#{$opts[:viewer]}', but they cannot be found: #{not_found}" if not_found.length > 0
   end
 end
 

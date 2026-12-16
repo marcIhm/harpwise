@@ -1183,5 +1183,12 @@ module Interact
     $ctl_kb_queue.clear
     $ctl_kb_queue.deq
   end
+
+  def get_cursor_line
+    print "\e[6n"
+    reply = ''
+    reply += STDIN.gets(1) while reply[-1] != 'R'
+    reply.match(/^.*?([0-9]+)/)[1].to_i - 1
+  end
 end
 

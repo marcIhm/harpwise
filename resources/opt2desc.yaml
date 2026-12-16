@@ -219,13 +219,6 @@ octave_shift:
     or may not sound odd.
   - UP_OR_DOWN
     
-viewer:
-  - |
-    Method to view images (e.g. of players);
-    can be any of:
-    <%=get_viewers_desc%>
-  - VIEWER
-  
 brief:
   - |
     Produce shorter and more dense output than usual.
