@@ -657,6 +657,14 @@ module ModePrint
 
   def print_player player, highlight: nil, in_loop: false
 
+    # for easy testing of both cases, image and symbols. Default should be false.
+    force_ascii = false
+    $conf[:chafa_does_ascii], chafa_extra_args  = if force_ascii
+                                                    [true, ' -f symbols']
+                                                  else
+                                                    [$conf[:chafa_does_ascii], '']
+                                                  end
+    
     txtwidth = 0
     margin = nil
     cols = Hash.new {|h,k| h[k] = ["\e[0m", "\e[0m"]}
@@ -696,7 +704,6 @@ module ModePrint
     if picture_pos != :none && player['image_attribution']
       buff << "Image Attribution:"
       buff.append(*player['image_attribution'].map {|l| '  ' + l})
-      buff << "\e[0m"
     end
 
     if picture_pos == :none
@@ -714,7 +721,7 @@ module ModePrint
                  when :margin
                    if $conf[:chafa_does_ascii]
                      margin_txt_is_picture = true
-                     Util::sys("chafa --view-size #{margin}x#{$term_height} #{player['image']}").lines.map(&:chomp)
+                     Util::sys("chafa #{chafa_extra_args} --view-size #{margin}x#{$term_height} #{player['image']}").lines.map(&:chomp)
                    else
                      []
                    end
@@ -766,16 +773,16 @@ module ModePrint
     heading_line = current_line = initial_line = Interact::get_cursor_line
     Interact::sane_term
     scrolling = false
-    
+
     buff.each_with_index do |line, idx|
-      print line
+      print line.chomp
       if picture_pos == :margin &&
          heading_line == 1 
         print "\e[#{heading_line};#{txt_width + 2}H"
         if $conf[:chafa_does_ascii]
           # image has been inserted into text already (see above)
         else
-          puts Util::sys("chafa --view-size #{margin}x#{$term_height} #{player['image']}")
+          puts Util::sys("chafa #{chafa_extra_args} --view-size #{margin}x#{$term_height - 1} #{player['image']}")
         end
         # down to bottom and continue
         print "\e[#{current_line}H"
@@ -790,7 +797,7 @@ module ModePrint
     end
 
     if picture_pos == :below
-      puts Util::sys("chafa #{player['image']}")
+      puts Util::sys("chafa #{chafa_extra_args} #{player['image']}")
       puts "\e[2mPlease find text above image.\e[0m"
     end
   end
