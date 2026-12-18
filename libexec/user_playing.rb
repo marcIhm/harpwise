@@ -484,19 +484,18 @@ module UserPlaying
         $ctl_mic[:player_details] = false
         # skip the intro, which might still be shown
         $players.skip_ahead unless $players.current_name
-        system('clear')
         begin
           puts
           Interact::stop_kb_handler
+          system('clear')
+          print "\e[H"
           ModePrint::print_player($players.structured[$players.current_name])
           $testing_custom_array << $players.current_name if $testing
           Interact::start_kb_handler
           Interact::prepare_term
-          if !$players.structured[$players.current_name]['image'][0]
-            puts "\n\e[0m\e[2m  Press 'n' or 'p' for next player or any other key to go back ...\e[0m"
-            $ctl_kb_queue.clear
-            key = $ctl_kb_queue.deq
-          end
+          puts "\e[0m\e[2mPress 'n' or 'p' for next player or any other key to go back ...\e[0m"
+          $ctl_kb_queue.clear
+          key = $ctl_kb_queue.deq
           $players.skip_ahead
           $players.line_stream_insert_pause
         end while key == 'n' || key == 'p'

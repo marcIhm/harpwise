@@ -718,7 +718,7 @@ module ModePrint
                   '  ' + $players.picture_dir_user[player['name']])
     end
 
-    wdth = margin - 3
+    wdth = ( picture_pos == :below ? $term_width - 4 : margin - 3 )
     hght = [buff.length, $term_height].min - 2
     chafa_common_args += "--size #{wdth}x#{hght} --view-size #{wdth}x#{hght}"
     
@@ -734,7 +734,9 @@ module ModePrint
                      margin_txt_is_picture = true
                      width = margin - 3
                      height = [buff.length, $term_height].min - 2
-                     Util::sys("chafa #{chafa_common_args} #{player['image']}").lines.map(&:chomp)
+                     lines = Util::sys("chafa #{chafa_common_args} #{player['image']}").lines.map(&:chomp)
+                     $testing_custom_hash[:player_picture] = lines if $testing_what == :chafa_ascii
+                     lines
                    else
                      # see below, where we insert pixel-image 
                      []
@@ -808,8 +810,10 @@ module ModePrint
     end
 
     if picture_pos == :below
-      puts Util::sys("chafa #{chafa_extra_args} #{player['image']}")
+      lines = Util::sys("chafa #{chafa_common_args} #{player['image']}").lines
+      puts lines
       puts "\e[2mPlease find text above image.\e[0m"
+      $testing_custom_hash[:player_picture_length] = lines.length if $testing_what == :chafa_ascii
     end
   end
 

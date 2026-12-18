@@ -456,7 +456,7 @@ usage_types.keys.reject {|k| k == 'none'}.each_with_index do |mode, idx|
     sleep 2
     expect_opts = { 'samples' => [11, 'Produce shorter and more dense output than usual'],
                     'listen' => [17, 'on every invocation'],
-                    'quiz' => [10, 'char-in-terminal  or  char'],
+                    'quiz' => [8, 'helpful, if you want to practice'],
                     'licks' => [4, '--partial 1@b, 1@e or 2@x'],
                     'play' => [2, 'disamiguate given arguments'],
                     'print' => [7, 'name collisions are usually detected'],
@@ -2835,9 +2835,25 @@ do_test 'id-83: unittests' do
   kill_session
 end
 
+ENV['HARPWISE_TESTING'] = 'chafa_ascii'
+
+do_test 'id-84: print player info with picture' do
+  new_session
+  tms 'harpwise print player little'
+  tms :ENTER
+  sleep 1
+  wait_for_end_of_harpwise
+  dump = read_testing_dump('end')
+  expect { screen[20]['Please find text above image.'] }
+  nlines = dump[:testing_custom_hash][:player_picture_length]
+  expect(nlines) { nlines == 23 }
+  kill_session
+end
+
+
 ENV['HARPWISE_TESTING'] = '1'
 
-do_test 'id-84: print list of players' do
+do_test 'id-84a: print list of players' do
   FileUtils.rm_r($players_pictures) if File.exist?($players_pictures)
   new_session
   tms 'harpwise print players'
@@ -2855,7 +2871,7 @@ do_test 'id-85: print info about a specifc player' do
   sleep 2
   tms '1'
   sleep 2
-  expect { screen[3]['Aleck Rice Miller'] }
+  expect { screen[5]['Aleck Rice Miller'] }
   expect { screen[19]['You may store player images'] }
   kill_session
 end
