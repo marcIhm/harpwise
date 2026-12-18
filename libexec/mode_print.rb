@@ -570,17 +570,18 @@ module ModePrint
 
       all_players = $players.all_names.shuffle
       all_players.each_with_index do |name, idx|
-        puts
-        puts
+            puts
         print_player $players.structured[name], in_loop: true
-        next unless idx + 1 < all_players.length && !$players.structured[name]['image']
 
-        Interact::make_term_immediate
-        puts
-        puts "\e[2m#{idx + 1} of #{all_players.length}; press any key for next Player ...\e[0m"
-        $ctl_kb_queue.clear
-        $ctl_kb_queue.deq
-        Interact::make_term_cooked
+        if idx < all_players.length - 1
+          Interact::make_term_immediate
+          puts "\e[2m#{idx + 1} of #{all_players.length}; press any key for next Player or 'q' to quit ...\e[0m"
+          $ctl_kb_queue.clear
+          key = $ctl_kb_queue.deq
+          Interact::make_term_cooked
+          puts
+          return if key == 'q'
+        end
       end
       puts
       puts "#{$players.all_names.length} players with their details."
@@ -657,25 +658,29 @@ module ModePrint
 
   def print_player player, highlight: nil, in_loop: false
 
-    # for easy testing of both cases, image and symbols. Default should be false.
-    force_ascii = false
-    $conf[:chafa_does_ascii], chafa_extra_args  = if force_ascii
-                                                    [true, ' -f symbols']
-                                                  else
-                                                    [$conf[:chafa_does_ascii], '']
-                                                  end
+    # For easy testing of both cases, image and symbols
+    hw_chf_asc = 'HARPWISE_CHAFA_DO_ASCII'
+    ENV.keys
+      .select {|k| k.start_with?('HARPWISE_CHAFA_') && k != hw_chf_asc}
+      .then {|ks| err "The only recognized environment regarding chafa is: #{hw_chf_asc}, not #{ks}" if ks.length > 0}
+    if $testing_what == :chafa_ascii || ENV[hw_chf_asc]
+      $conf[:chafa_does_ascii] = true
+      chafa_common_args = '--format symbols '
+    else
+      chafa_common_args = ''
+    end
     
     txtwidth = 0
     margin = nil
     cols = Hash.new {|h,k| h[k] = ["\e[0m", "\e[0m"]}
 
     #
-    # Write everything in buffer first and output it later; each buffer-line is pair of Also see, how image would fit in
+    # Write everything in buffer first and output it later; each buffer-line is pair of Also
+    # see, how image would fit in
     #
     
     buff = [ player['name'],
-             ('=' * player['name'].length),
-             '' ]
+             ('-' * player['name'].length)]
 
     $players.all_groups.each do |group|
       next if group == 'name' || player[group].length == 0
@@ -683,7 +688,7 @@ module ModePrint
 
       cols[buff.length][0] = "\e[32m"
       buff << group.capitalize + ':'
-      player[group].each {|line| buff << "  #{line}"}
+      player[group].each {|line| buff << "  #{line.chomp}"}
     end
 
     # calculate only over first screenful
@@ -700,16 +705,22 @@ module ModePrint
     (buff.length .. 200).each {|l| cols[l][0] = "\e[2m"}
     buff << "Content Sources: "
     buff.append(*player['sources'].map {|l| '  ' + l})
-    buff << '  ' + player['image'] if picture_pos != :none
-    if picture_pos != :none && player['image_attribution']
-      buff << "Image Attribution:"
-      buff.append(*player['image_attribution'].map {|l| '  ' + l})
+    if picture_pos != :none
+      buff << '  ' + player['image'] 
+      if player['image_attribution']
+        buff << "Image Attribution:"
+        buff.append(*player['image_attribution'].map {|l| '  ' + l})
+      end
     end
 
     if picture_pos == :none
       buff.append("You may store player images to be shown in:",
                   '  ' + $players.picture_dir_user[player['name']])
     end
+
+    wdth = margin - 3
+    hght = [buff.length, $term_height].min - 2
+    chafa_common_args += "--size #{wdth}x#{hght} --view-size #{wdth}x#{hght}"
     
     # we always construct a margin, but it might be empty strings only
     margin_txt_is_picture = false
@@ -721,17 +732,19 @@ module ModePrint
                  when :margin
                    if $conf[:chafa_does_ascii]
                      margin_txt_is_picture = true
-                     Util::sys("chafa #{chafa_extra_args} --view-size #{margin}x#{$term_height} #{player['image']}").lines.map(&:chomp)
+                     width = margin - 3
+                     height = [buff.length, $term_height].min - 2
+                     Util::sys("chafa #{chafa_common_args} #{player['image']}").lines.map(&:chomp)
                    else
+                     # see below, where we insert pixel-image 
                      []
                    end
                  else
                    err "Internal error: Unknown picture_pos: :#{picture_pos}"
                  end
 
-    # make sure that buff and margin have the same length
-    buff << '' while buff.length < [$term_height, margin_txt.length].max
-    margin_txt << '' while margin_txt.length < [$term_height, buff.length].max
+    # make sure that margin and buff have the same length
+    margin_txt << '' while margin_txt.length < buff.length
 
     # Insert margin_text (might be the image) into existing lines
     buff.zip(margin_txt).each_with_index do |pair, idx|
@@ -774,26 +787,24 @@ module ModePrint
     Interact::sane_term
     scrolling = false
 
+    printed = false
     buff.each_with_index do |line, idx|
-      print line.chomp
-      if picture_pos == :margin &&
-         heading_line == 1 
-        print "\e[#{heading_line};#{txt_width + 2}H"
-        if $conf[:chafa_does_ascii]
-          # image has been inserted into text already (see above)
-        else
-          puts Util::sys("chafa #{chafa_extra_args} --view-size #{margin}x#{$term_height - 1} #{player['image']}")
+      puts line.chomp
+      if picture_pos == :margin && !printed && ( heading_line == 1 || idx == buff.length - 1 )
+        if !$conf[:chafa_does_ascii] 
+          print "\e[#{heading_line};#{txt_width + 2}H"
+          puts Util::sys("chafa #{chafa_common_args} --margin-right 2 #{player['image']}")
+          # down to bottom and continue
+          print "\e[#{current_line}H"
+          printed = true
         end
-        # down to bottom and continue
-        print "\e[#{current_line}H"
       end
-      puts
+      scrolling = true if current_line == $term_height
       if scrolling
         heading_line -= 1
       else
         current_line += 1
       end
-      scrolling = true if current_line == $term_height
     end
 
     if picture_pos == :below

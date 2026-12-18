@@ -240,8 +240,7 @@
 
 ** sources
   
-  -
-    https://en.wikipedia.org/wiki/George_%22Harmonica%22_Smith
+  - https://en.wikipedia.org/wiki/George_%22Harmonica%22_Smith
 
 ** songs
 
