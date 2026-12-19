@@ -1267,7 +1267,13 @@ class FamousPlayers
       Dir[pic_dirs[1] + '/*'].
         reject {_1.end_with?('Zone.Identifier')}.
         each_slice(2) do |pair|
-        # Be picky for stock images
+
+        # check for shell-safe names
+        dir = File.dirname(pair[0])
+        simple = File.basename(pair[0])
+        simpler = simple.gsub(/[^\w\s\-\.]+/, '').gsub(/\s+/, '_')
+        err "Internal error: filename   #{simple}   is assumed to be not as shell-safe as e.g.   #{simpler}   would be; please rename so or similar, e.g.:\n\n  cd #{dir}  ;  mv '#{simple}' #{simpler}  ;  mv '#{simple}.attribution' #{simpler}.attribution" if simple != simpler
+        # Be picky for stock images: we always want an attribution
         if pair[0] + '.attribution' != pair[1]
           if pair[0].end_with?('.attribution')
             err "Internal error: attribution file #{pair[0]} has no associated image file."
@@ -1283,7 +1289,7 @@ class FamousPlayers
                                reject {_1.end_with?('Zone.Identifier')}.
                                reject {_1.end_with?('.attribution')}.
                                sample
-      attr_file = sorted_info['image'] ? sorted_info['image'] +  '.attribution' : nil
+      attr_file = sorted_info['image'] ? sorted_info['image'] + '.attribution' : nil
 
       # Read and check attribution; ignore for user-supplied pictures
       if attr_file && File.exist?(attr_file) && !sorted_info['image'].start_with?(pic_dirs[0])

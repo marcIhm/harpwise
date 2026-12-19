@@ -726,7 +726,7 @@ module ModePrint
     margin_txt_is_picture = false
     margin_txt = case picture_pos
                  when :none
-                   ['  no image yet; see', '  at bottom on how', '  to add one']
+                   ['  no image yet; see', '  below on how', '  to add one']
                  when :below
                    ['  make term wider', '  to view image', '  in margin']
                  when :margin
