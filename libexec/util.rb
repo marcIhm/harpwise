@@ -1264,9 +1264,17 @@ class FamousPlayers
       player_dir = name.gsub(/[^\w\s-]+/, '').gsub(/\s+/, '_')
       pic_dirs = [$dirs[:players_pictures_user] + '/' + player_dir,
                   $dirs[:players_pictures_stock] + '/' + player_dir]
-      Dir[pic_dirs[1] + '/*'].each_slice(2) do |pair|
+      Dir[pic_dirs[1] + '/*'].
+        reject {_1.end_with?('Zone.Identifier')}.
+        each_slice(2) do |pair|
         # Be picky for stock images
-        err "Internal error: no attribution-file (with added '.attribution') found for image file #{pair[0]}" if pair[0] + '.attribution' != pair[1]
+        if pair[0] + '.attribution' != pair[1]
+          if pair[0].end_with?('.attribution')
+            err "Internal error: attribution file #{pair[0]} has no associated image file."
+          else
+            err "Internal error: no attribution-file (with added '.attribution') found for image file #{pair[0]}"
+          end
+        end
       end
                     
       [0, 1].each {|i| FileUtils.mkdir(pic_dirs[i]) unless File.directory?(pic_dirs[i])}
@@ -1276,6 +1284,7 @@ class FamousPlayers
                                reject {_1.end_with?('.attribution')}.
                                sample
       attr_file = sorted_info['image'] ? sorted_info['image'] +  '.attribution' : nil
+
       # Read and check attribution; ignore for user-supplied pictures
       if attr_file && File.exist?(attr_file) && !sorted_info['image'].start_with?(pic_dirs[0])
         attr_lines = File.read(attr_file).lines.map do |line|
@@ -1286,7 +1295,6 @@ class FamousPlayers
           # Attribution-line optional, e.g. if e.g. in public domain
           next if idx == 2 && !attr_lines[2]
           err "Internal error: line #{idx} in attribution-file #{attr_file} does not start with required prefix '#{prefix}'" unless attr_lines[idx].start_with?(prefix)
-          err "Internal error: attribution-file #{attr_file} contains line longer than allowed maximum of #{$conf[:term_min_width]}: '#{attr_lines[idx]}'" if idx != 0 && attr_lines[idx].length > $conf[:term_min_width]
         end
         sorted_info['image_attribution'] = attr_lines
       end

@@ -568,7 +568,8 @@ module ModePrint
 
     elsif args.length == 1 && 'all'.start_with?(args[0])
 
-      all_players = $players.all_names.shuffle
+      all_players = $players.all_names
+      all_players.shuffle! unless ENV['HARPWISE_PLAYERS_NO_SHUFFLE']
       all_players.each_with_index do |name, idx|
             puts
         print_player $players.structured[name], in_loop: true
@@ -706,9 +707,8 @@ module ModePrint
     buff << "Content Sources: "
     buff.append(*player['sources'].map {|l| '  ' + l})
     if picture_pos != :none
-      buff << '  ' + player['image'] 
       if player['image_attribution']
-        buff << "Image Attribution:"
+        buff << "Image Credit:"
         buff.append(*player['image_attribution'].map {|l| '  ' + l})
       end
     end
@@ -719,7 +719,7 @@ module ModePrint
     end
 
     wdth = ( picture_pos == :below ? $term_width - 4 : margin - 3 )
-    hght = [buff.length, $term_height].min - 2
+    hght = [buff.length, $term_height].min - 3  ## do not bleed into attribution
     chafa_common_args += "--size #{wdth}x#{hght} --view-size #{wdth}x#{hght}"
     
     # we always construct a margin, but it might be empty strings only
