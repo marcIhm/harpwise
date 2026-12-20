@@ -25,7 +25,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Little_Walter
+  - Wikipedia https://en.wikipedia.org/wiki/Little_Walter
 
 ** songs
    
@@ -51,7 +51,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Sonny_Boy_Williamson_II
+  - Wikipedia https://en.wikipedia.org/wiki/Sonny_Boy_Williamson_II
 
 ** songs
    
@@ -77,7 +77,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Annie_Raines
+  - Wikipedia https://en.wikipedia.org/wiki/Annie_Raines
 
 ** songs
    
@@ -107,7 +107,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Big_Mama_Thornton
+  - Wikipedia https://en.wikipedia.org/wiki/Big_Mama_Thornton
 
 ** songs
    
@@ -133,7 +133,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Big_Walter_Horton
+  - Wikipedia https://en.wikipedia.org/wiki/Big_Walter_Horton
 
 ** songs
    
@@ -159,7 +159,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Charlie_McCoy
+  - Wikipedia https://en.wikipedia.org/wiki/Charlie_McCoy
 
 ** songs
    
@@ -185,7 +185,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Charlie_Musselwhite
+  - Wikipedia https://en.wikipedia.org/wiki/Charlie_Musselwhite
 
 ** songs
    
@@ -216,7 +216,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Gary_Primich
+  - Wikipedia https://en.wikipedia.org/wiki/Gary_Primich
 
 ** songs
    
@@ -240,7 +240,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/George_%22Harmonica%22_Smith
+  - Wikipedia https://en.wikipedia.org/wiki/George_%22Harmonica%22_Smith
 
 ** songs
 
@@ -270,7 +270,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Howard_Levy
+  - Wikipedia https://en.wikipedia.org/wiki/Howard_Levy
 
 ** songs
    
@@ -297,7 +297,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Howlin%27_Wolf
+  - Wikipedia https://en.wikipedia.org/wiki/Howlin%27_Wolf
 
 ** songs
    
@@ -322,7 +322,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/James_Cotton
+  - Wikipedia https://en.wikipedia.org/wiki/James_Cotton
 
 ** songs
    
@@ -352,7 +352,7 @@
     
 ** sources
   
-  - https://en.wikipedia.org/wiki/James_Harman
+  - Wikipedia https://en.wikipedia.org/wiki/James_Harman
 
 ** songs
    
@@ -375,7 +375,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Jason_Ricci
+  - Wikipedia https://en.wikipedia.org/wiki/Jason_Ricci
 
 ** songs
    
@@ -403,7 +403,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Jimmy_Reed
+  - Wikipedia https://en.wikipedia.org/wiki/Jimmy_Reed
 
 ** songs
    
@@ -426,7 +426,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Junior_Wells
+  - Wikipedia https://en.wikipedia.org/wiki/Junior_Wells
 
 ** songs
    
@@ -450,7 +450,7 @@
 
 ** sources
   
-  - https://de.wikipedia.org/wiki/Kim_Wilson
+  - Wikipedia https://de.wikipedia.org/wiki/Kim_Wilson
 
 ** songs
    
@@ -478,7 +478,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Lee_Oskar
+  - Wikipedia https://en.wikipedia.org/wiki/Lee_Oskar
 
 ** songs
    
@@ -502,7 +502,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Mark_Hummel
+  - Wikipedia https://en.wikipedia.org/wiki/Mark_Hummel
 
 ** songs
    
@@ -529,7 +529,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Paul_Butterfield
+  - Wikipedia https://en.wikipedia.org/wiki/Paul_Butterfield
 
 ** songs
    
@@ -552,7 +552,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Paul_deLay
+  - Wikipedia https://en.wikipedia.org/wiki/Paul_deLay
 
 ** songs
    
@@ -578,7 +578,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Cephas_%26_Wiggins
+  - Wikipedia https://en.wikipedia.org/wiki/Cephas_%26_Wiggins
 
 ** songs
    
@@ -605,8 +605,7 @@
 
 ** sources
   
-  -
-    https://en.wikipedia.org/wiki/Rick_Estrin_%26_The_Nightcats
+  - Wikipedia https://en.wikipedia.org/wiki/Rick_Estrin_%26_The_Nightcats
 
 ** songs
    
@@ -631,7 +630,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Rod_Piazza
+  - Wikipedia https://en.wikipedia.org/wiki/Rod_Piazza
 
 ** songs
    
@@ -656,7 +655,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Son_of_Dave
+  - Wikipedia https://en.wikipedia.org/wiki/Son_of_Dave
 
 ** songs
    
@@ -683,7 +682,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Sonny_Boy_Williamson_I
+  - Wikipedia https://en.wikipedia.org/wiki/Sonny_Boy_Williamson_I
 
 ** songs
    
@@ -710,7 +709,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Sonny_Terry
+  - Wikipedia https://en.wikipedia.org/wiki/Sonny_Terry
 
 ** songs
    
@@ -734,7 +733,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/William_Clarke_(musician)
+  - Wikipedia https://en.wikipedia.org/wiki/William_Clarke_(musician)
 
 ** songs
    
@@ -761,7 +760,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/John_Popper
+  - Wikipedia https://en.wikipedia.org/wiki/John_Popper
 
 ** songs
    
@@ -788,7 +787,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Carlos_del_Junco
+  - Wikipedia https://en.wikipedia.org/wiki/Carlos_del_Junco
 
 ** songs
    
@@ -815,7 +814,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Sugar_Blue
+  - Wikipedia https://en.wikipedia.org/wiki/Sugar_Blue
 
 ** songs
    
@@ -838,7 +837,7 @@
 
 ** sources
 
-  - https://en.wikipedia.org/wiki/Carey_Bell
+  - Wikipedia https://en.wikipedia.org/wiki/Carey_Bell
 
 ** songs
    
@@ -861,7 +860,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Joe_Filisko
+  - Wikipedia https://en.wikipedia.org/wiki/Joe_Filisko
 
 ** songs
    
@@ -885,7 +884,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Magic_Dick
+  - Wikipedia https://en.wikipedia.org/wiki/Magic_Dick
 
 ** songs
    
@@ -906,7 +905,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Alan_Wilson_(musician)
+  - Wikipedia https://en.wikipedia.org/wiki/Alan_Wilson_(musician)
 
 ** songs
    
@@ -932,7 +931,7 @@
 
 ** sources
   
-  - https://fr.wikipedia.org/wiki/Jean-Jacques_Milteau
+  - Wikipedia https://fr.wikipedia.org/wiki/Jean-Jacques_Milteau
 
 ** songs
    
@@ -962,7 +961,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Dennis_Gruenling
+  - Wikipedia https://en.wikipedia.org/wiki/Dennis_Gruenling
   - https://www.dennisgruenling.com/bio
 
 ** songs
@@ -992,7 +991,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/R.J._Mischo
+  - Wikipedia https://en.wikipedia.org/wiki/R.J._Mischo
 
 ** songs
    
@@ -1024,7 +1023,7 @@
 
 ** sources
   
-  - https://de.wikipedia.org/wiki/Steve_Baker_(Musiker)
+  - Wikipedia https://de.wikipedia.org/wiki/Steve_Baker_(Musiker)
 
 ** songs
    
@@ -1051,7 +1050,7 @@
 
 ** sources
   
-  - https://fr.wikipedia.org/wiki/Greg_Szlapczynski
+  - Wikipedia https://fr.wikipedia.org/wiki/Greg_Szlapczynski
 
 ** songs
    
@@ -1074,7 +1073,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Buddy_Greene
+  - Wikipedia https://en.wikipedia.org/wiki/Buddy_Greene
 
 ** songs
    
@@ -1121,7 +1120,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Stevie_Wonder
+  - Wikipedia https://en.wikipedia.org/wiki/Stevie_Wonder
 
 ** notes
    
@@ -1150,7 +1149,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Toots_Thielemans
+  - Wikipedia https://en.wikipedia.org/wiki/Toots_Thielemans
 
 ** notes
    
@@ -1180,7 +1179,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Larry_Adler
+  - Wikipedia https://en.wikipedia.org/wiki/Larry_Adler
 
 ** notes
    
@@ -1210,7 +1209,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/DeFord_Bailey
+  - Wikipedia https://en.wikipedia.org/wiki/DeFord_Bailey
 
 ** notes
    
@@ -1243,7 +1242,7 @@
 
 ** sources
   
-  - https://en.wikipedia.org/wiki/Adam_Gussow
+  - Wikipedia https://en.wikipedia.org/wiki/Adam_Gussow
 
 ** notes
    

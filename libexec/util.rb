@@ -1156,15 +1156,21 @@ class FamousPlayers
     @lines_pool_last = nil
     @lines_pool_when = Time.now.to_f - 1000
     @current_name = nil
-    @structured = Hash.new
-    @printable = Hash.new
     @names = Array.new
     @all_groups = %w[name bio notes songs sources]
+
+    #
+    # We keep the player information twice:
+    #
+    # Structured e.g. for 'print players'
+    @structured = Hash.new
+    # As a sequence of lines, e.g. for printing one after the other in message-area
+    @printable = Hash.new
 
     pfile = "#{$dirs[:install]}/resources/players.org"
     #
     # We process the well-known org-format into a hash equivalent to the prior yaml-file,
-    # which should looks like this:
+    # which should looks like this (variable semiraw):
     #
     # [{'name'    => 'name1',
     #   'bio'     => ['line', 'line'],
@@ -1178,7 +1184,8 @@ class FamousPlayers
     #   'songs'   => ['line', 'line']}]
     #
     # Some day we may want to merge this with the later processing steps, but this does not
-    # seem urgent.
+    # seem urgent ...
+    #
     semiraw = []
     inner = []
     group = nil
@@ -1223,11 +1230,13 @@ class FamousPlayers
     end
 
     semiraw.each do |info|
+      # will end in @structured
       sorted_info = Hash.new
       name = sorted_info['name'] = info['name']
       raise "Internal error: No 'name' given for #{info}" unless name
       raise "Internal error: Name '#{name}' given for\n#{info}\nhas already appeared for \n#{structured[name]}" if @structured[name]
 
+      # will end in @printable
       pplayer = [name]
 
       # print information in order given by @all_groups
@@ -1237,7 +1246,21 @@ class FamousPlayers
         next if group == 'name'
 
         err "Internal error: No details provided for player #{name}, group #{group}" if lines.length == 0
-        sorted_info[group] = lines
+        # special handling for links
+        sorted_info[group] = if group == 'sources'
+                               lines.map do |line|
+                                 # analogous to handling of image credits
+                                 if md = line.match(/^(\s*)(.*?)\s*(https?:.*)$/)
+                                   spc, desc, url = md[1], md[2], md[3]
+                                   desc = url if desc == ''
+                                  [spc, desc, url]
+                                 else
+                                   line
+                                 end
+                               end
+                             else
+                               lines
+                             end
         next if group == 'image'
         next if group == 'sources'
 
@@ -1272,13 +1295,13 @@ class FamousPlayers
         dir = File.dirname(pair[0])
         simple = File.basename(pair[0])
         simpler = simple.gsub(/[^\w\s\-\.]+/, '').gsub(/\s+/, '_')
-        err "Internal error: filename   #{simple}   is assumed to be not as shell-safe as e.g.   #{simpler}   would be; please rename so or similar, e.g.:\n\n  cd #{dir}  ;  mv '#{simple}' #{simpler}  ;  mv '#{simple}.attribution' #{simpler}.attribution" if simple != simpler
-        # Be picky for stock images: we always want an attribution
-        if pair[0] + '.attribution' != pair[1]
-          if pair[0].end_with?('.attribution')
-            err "Internal error: attribution file #{pair[0]} has no associated image file."
+        err "Internal error: filename   #{simple}   is assumed to be not as shell-safe as e.g.   #{simpler}   would be; please rename so or similar, e.g.:\n\n  cd #{dir}  ;  mv '#{simple}' #{simpler}  ;  mv '#{simple}.credit' #{simpler}.credit" if simple != simpler
+        # Be picky for stock images: we always want an image credit
+        if pair[0] + '.credit' != pair[1]
+          if pair[0].end_with?('.credit')
+            err "Internal error: credit file #{pair[0]} has no associated image file."
           else
-            err "Internal error: no attribution-file (with added '.attribution') found for image file #{pair[0]}"
+            err "Internal error: no credit file (with added '.credit') found for image file #{pair[0]}"
           end
         end
       end
@@ -1287,23 +1310,39 @@ class FamousPlayers
       sorted_info['image'] = [0, 1].map {|i| Dir[pic_dirs[i] + '/*']}.flatten.
                                # convenient for wsl2
                                reject {_1.end_with?('Zone.Identifier')}.
-                               reject {_1.end_with?('.attribution')}.
+                               reject {_1.end_with?('.credit')}.
                                sample
-      attr_file = sorted_info['image'] ? sorted_info['image'] + '.attribution' : nil
+      credit_file = sorted_info['image'] ? sorted_info['image'] + '.credit' : nil
 
-      # Read and check attribution; ignore for user-supplied pictures
-      if attr_file && File.exist?(attr_file) && !sorted_info['image'].start_with?(pic_dirs[0])
-        attr_lines = File.read(attr_file).lines.map do |line|
+      # Read and check image credit; ignore for user-supplied pictures
+      if credit_file && File.exist?(credit_file) && !sorted_info['image'].start_with?(pic_dirs[0])
+
+        credit_lines = File.read(credit_file).lines.map do |line|
           line.gsub(/[^[:print:]]/,'').gsub(/\s+/,' ').gsub(/^\s+/,'').gsub(/\s+$/,'')
         end.reject {|l| l == ''}
-        err "Internal error:  attribution-file #{attr_file} has #{attr_lines.length} lines, which is more than allowed maximum of 3" if attr_lines.length > 3
-        [[0,'Source:'], [1,'License:'], [2,'Attribution:']].each do |idx, prefix|
-          # Attribution-line optional, e.g. if e.g. in public domain
-          next if idx == 2 && !attr_lines[2]
-          err "Internal error: line #{idx} in attribution-file #{attr_file} does not start with required prefix '#{prefix}'" unless attr_lines[idx].start_with?(prefix)
+
+        # Check for allowed keys
+        ok_keys = %w(Title: Source: License: Attribution:)
+        req_keys = %w(Source: License:)
+        is_keys = credit_lines.map {|l| l.split[0]}
+        err "Internal error: one key appears twice in #{credit_file}" unless is_keys == is_keys.uniq
+        err "Internal error: Unknown key in #{credit_file}, none of #{ok_keys}" if is_keys - ok_keys != []
+        err "Internal error: one of rquired keys #{req_keys} is missing in #{credit_file}" if req_keys - is_keys != []
+        sorted_info['image_credit'] = credit_lines.map do |line|
+          # If line consists of url with a description, pass it on as an array, that will be
+          # convert it to proper terminal link on printing
+
+          # our convention is to have description first and optional url as last thing on the line
+          if md = line.match(/^(\S+:)\s*(.*?)\s+(https?:.*)$/)
+            key, desc, url = md[1], md[2], md[3]
+            desc = url if desc == ''
+            [key, desc, url]
+          else
+            line
+          end
         end
-        sorted_info['image_attribution'] = attr_lines
       end
+      
       @picture_dir_user ||= Hash.new
       @picture_dir_user[name] = pic_dirs[0]
 

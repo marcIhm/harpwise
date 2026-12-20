@@ -674,6 +674,7 @@ module ModePrint
     txtwidth = 0
     margin = nil
     cols = Hash.new {|h,k| h[k] = ["\e[0m", "\e[0m"]}
+    links = Hash.new
 
     #
     # Write everything in buffer first and output it later; each buffer-line is pair of Also
@@ -704,22 +705,38 @@ module ModePrint
                   end
 
     (buff.length .. 200).each {|l| cols[l][0] = "\e[2m"}
-    buff << "Content Sources: "
-    buff.append(*player['sources'].map {|l| '  ' + l})
-    if picture_pos != :none
-      if player['image_attribution']
-        buff << "Image Credit:"
-        buff.append(*player['image_attribution'].map {|l| '  ' + l})
+
+    pending = 'Content Sources: '
+    player['sources'].each do |txt|
+      if txt.is_a?(Array)
+        links[buff.length] = [txt[1], txt[2]]
+        buff << pending + txt[0] + ' ' + txt[1]
+      else # string
+        buff << pending + '  ' + txt
       end
+      pending = ''
     end
 
-    if picture_pos == :none
+    if picture_pos != :none
+      if player['image_credit']
+        pending = 'Image Credit:'
+        player['image_credit'].each do |txt|
+          if txt.is_a?(Array)
+            links[buff.length] = [txt[1], txt[2]]
+            buff << pending + '  ' + txt[0] + ' ' + txt[1]
+          else # string
+            buff << pending + '  ' + txt
+          end
+          pending = ''
+        end
+      end
+    else
       buff.append("You may store player images to be shown in:",
                   '  ' + $players.picture_dir_user[player['name']])
     end
 
     wdth = ( picture_pos == :below ? $term_width - 4 : margin - 3 )
-    hght = [buff.length, $term_height].min - 3  ## do not bleed into attribution
+    hght = [buff.length, $term_height].min - 3  ## do not bleed into image credit
     chafa_common_args += "--size #{wdth}x#{hght} --view-size #{wdth}x#{hght}"
     
     # we always construct a margin, but it might be empty strings only
@@ -746,6 +763,7 @@ module ModePrint
                  end
 
     # make sure that margin and buff have the same length
+    margin_content_lines = margin_txt.length
     margin_txt << '' while margin_txt.length < buff.length
 
     # Insert margin_text (might be the image) into existing lines
@@ -761,7 +779,11 @@ module ModePrint
         btxt += ' ' * fill
       else
         # margin text (most likely image) overlaps with some of our text
-        btxt[fill .. -1] = ''
+        if idx < margin_content_lines
+          btxt[fill .. -1] = ''
+        else
+          btxt
+        end
       end
       
       # Then do the coloring
@@ -770,6 +792,9 @@ module ModePrint
         highlight.each do |hl|
           btxt.gsub!(/(#{Regexp.escape(hl)})/i) {|match| "\e[0m\e[7m\e[92m" + match + "\e[0m" + cols[idx][0]}
         end
+      end
+      if links[idx]
+        btxt.gsub!(links[idx][0],"\e]8;;#{links[idx][1]}\e\\#{links[idx][0]}\e]8;;\e\\" )
       end
       btxt = cols[idx][0] + btxt + cols[idx][1] + mtxt
 

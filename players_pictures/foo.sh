@@ -1,0 +1,11 @@
+mv Annie_Raines/Annie_Raines.jpg.attribution Annie_Raines/Annie_Raines.jpg.credit
+mv Big_Mama_Thornton/Thornton_Big_Mama_01.jpg.attribution Big_Mama_Thornton/Thornton_Big_Mama_01.jpg.credit
+mv Big_Walter_Horton/Big_Walter_Horton_public_domain.jpg.attribution Big_Walter_Horton/Big_Walter_Horton_public_domain.jpg.credit
+mv Charlie_McCoy/Charlie_McCoy_December_2023.jpg.attribution Charlie_McCoy/Charlie_McCoy_December_2023.jpg.credit
+mv Charlie_Musselwhite/Charlie_Musselwhite_7-16-03.jpg.attribution Charlie_Musselwhite/Charlie_Musselwhite_7-16-03.jpg.credit
+mv Gary_Primich/Gary_Primich.jpg.attribution Gary_Primich/Gary_Primich.jpg.credit
+mv George_Harmonica_Smith/George_Harmonica_Smith.jpg.attribution George_Harmonica_Smith/George_Harmonica_Smith.jpg.credit
+mv Howard_Levy/Howard_Levy.jpg.attribution Howard_Levy/Howard_Levy.jpg.credit
+mv Howlin_Wolf/Howlin_Wolf_AABF_1970_JT.jpg.attribution Howlin_Wolf/Howlin_Wolf_AABF_1970_JT.jpg.credit
+mv Little_Walter/Little_Walter_1956.jpg.attribution Little_Walter/Little_Walter_1956.jpg.credit
+mv Sonny_Boy_Williamson_II/Sonny_Boy_Williamnson_II.jpg.attribution Sonny_Boy_Williamson_II/Sonny_Boy_Williamnson_II.jpg.credit
