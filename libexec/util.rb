@@ -1255,7 +1255,7 @@ class FamousPlayers
                                    desc = url if desc == ''
                                   [spc, desc, url]
                                  else
-                                   line
+                                   line.gsub(/\\http/, 'http')
                                  end
                                end
                              else
@@ -1338,7 +1338,7 @@ class FamousPlayers
             desc = url if desc == ''
             [key, desc, url]
           else
-            line
+            line.gsub(/\\http/, 'http')
           end
         end
       end
