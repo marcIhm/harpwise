@@ -943,12 +943,14 @@ END_OF_HEAD
     offset = st_abs[5 - 1]
     names = %w[i iv v]
     [[1, 3, 5], [4, 6, 8], [5, 7, 9]].each do |chord|
+      chord_name = nil
       chord_st = chord.map do |i|
         semi = offset + st_abs[i - 1]
+        chord_name = Theory::semi2note($min_semi + semi).capitalize.gsub(/\d+/,'') unless chord_name
         semi -= 12 if $semi2hole[$min_semi + semi - 12]
         semi
       end.sort
-      puts "chord-#{names[0]}:"
+      puts "chord-#{names[0]} (#{chord_name}):"
       Text::print_in_columns chord_st.map {|st| $semi2hole[$min_semi + st] || '--'}, pad: :fill
       Text::print_in_columns chord_st.map {|st| Theory::semi2note($min_semi + st)}, pad: :fill
       puts
