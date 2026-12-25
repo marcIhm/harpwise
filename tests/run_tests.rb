@@ -4636,7 +4636,6 @@ do_test 'id-164: play lick one octave higher' do
   kill_session
 end
 
-
 puts
 puts
 

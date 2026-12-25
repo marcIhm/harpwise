@@ -879,7 +879,7 @@ module Cfg
 
     typical_hole = hole_sets[:typical_hole]
     named_hole_sets = hole_sets[:named_sets]
-    required = Set.new(%w[draw-low blow-low draw-full blow-full])
+    required = Set.new(%w[draw-low blow-low draw-chord blow-chord draw-full blow-full])
     found = Set.new(named_hole_sets.keys)
     raise("Internal error: Hole sets #{found} from #{sets_file} is different from required set #{required}") unless required == found
 

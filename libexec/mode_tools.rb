@@ -32,6 +32,8 @@ module ModeTools
       tool_search_lick_in_scales to_handle
     when 'search-scale-in-licks'
       tool_search_scale_in_licks to_handle
+    when 'search-chords'
+      tool_search_chords to_handle
     when 'licks-from-scale'
       tool_licks_from_scale to_handle
     when 'chart', 'charts'
@@ -939,7 +941,7 @@ END_OF_HEAD
     st_abs = $maj_sc_st_abs.clone
     # chord-V wraps to next octave, so we need to extend scale
     st_abs << $maj_sc_st_abs[-1] + $maj_sc_st_diff[0]
-    # offset for playing in second position i.e. for staring with the fifth note
+    # offset for playing in second position i.e. for starting with the fifth note
     offset = st_abs[5 - 1]
     names = %w[i iv v]
     [[1, 3, 5], [4, 6, 8], [5, 7, 9]].each do |chord|
@@ -1891,6 +1893,103 @@ END_OF_HEAD
     $intervals.keys.each do |dsemi|
       puts "  #{$intervals[dsemi][0].rjust(ml_i)}:   #{($semi2hole[st + dsemi] || ' - ').ljust(ml_h)}   #{Theory::semi2note(st + dsemi)}"
     end
+    puts
+  end
+
+  def tool_search_chords chords
+
+    # Remark: we speak of "bare notes" and "chords"; and they look identical (e.g. "g") but
+    # are conceptually different, of course
+    
+    chords.map!(&:downcase)
+    chords.each {|ch| err "Given argument '#{ch}' is not among known keys (#{$conf[:all_keys].join(',')}) and can therefore be no major chord" unless $conf[:all_keys].include?(ch)}
+
+    puts
+    sets = ['blow-chord', 'draw-chord']
+    # count matches
+    match_cnt = 0
+    key2chord_wanted_and_set = Hash.new {|h,k| h[k] = Array.new}
+
+    # When invoked with arguments e.g. f,g the structure will be:
+    #   {["b", "d", "g"]=>"g", ["c", "e", "g"]=>"c"}
+    notes2chord_wanted  = chords.map do |chord|
+      [[1,3,5].map do |skip|
+         Theory::semi2note(Theory::note2semi(chord + '4') + $maj_sc_st_abs[skip - 1]).gsub(/\d+/,'')
+       end.sort, chord]
+    end.sort.to_h
+
+    # Go through all known harp keys
+    $all_harp_keys.each do |key|
+
+      # Change key
+      
+      $key = key
+      Cfg::set_global_vars_late
+      Cfg::set_global_musical_vars shortcut_licks: true
+
+      # Construct, what we want
+      
+      # For key of g (e.g.), the structure will be
+      #   {["b", "d", "g"]=>"blow-chord", ["a", "d", "fs"]=>"draw-chord"}
+      notes2set_this_key = sets.map do |set|
+        [$named_hole_sets[set].map do |hole|
+           $hole2note[hole].gsub(/\d+/,'')
+         end.sort, set]
+      end.to_h
+
+      # Collect matches between wanted and per-key available
+
+      # Will be (e.g.)
+      #   {"g"=>"draw-chord", "c"=>"blow-chord"}
+      chord_wanted2set = Hash.new
+      # Both loops have arrays as loop vars
+      notes2chord_wanted.keys.each do |n2cw|
+        notes2set_this_key.keys.each do |n2sn|
+          # compare arrays of (bare) notes
+          if n2cw == n2sn
+            # store match as k,v for reporting; but stored content will be forgotten on next
+            # musical key
+            chord_wanted2set[notes2chord_wanted[n2cw]] = notes2set_this_key[n2sn]
+            # collect matches over different keys
+            key2chord_wanted_and_set[key] << [notes2chord_wanted[n2cw], notes2set_this_key[n2sn]]
+          end
+        end
+      end
+      
+      # check if we have matched all
+      if chord_wanted2set.length == notes2chord_wanted.length
+        puts "Keys that match all requested chords:\n\n" if match_cnt == 0
+        puts "\e[0m  Key   \e[32m#{$key.capitalize}\e[0m:"
+        chord_wanted2set.each do |chord, set|
+          puts "    \e[2mChord   \e[0m#{chord.capitalize}\e[2m   as hole set   #{set}"
+        end
+        match_cnt += 1
+      end
+
+    end  ## $all_harp_keys.each
+
+    print "\e[0m"
+    if match_cnt == 0
+      puts "NO KEY has all wanted chords   \e[34m#{chords.map(&:capitalize).join(', ')}\e[0m   with each chord\nbeeing any of the hole sets    \e[34m#{sets.join(', ')}\e[0m"
+
+      puts
+      puts "However, these are the keys, that match MOST of the wanted chords:"
+      puts
+      max_cnt = key2chord_wanted_and_set.values.map {|x| x.length}.max
+      key2chord_wanted_and_set.each do |key, cw_s|
+        next if cw_s.length != max_cnt
+        puts "\e[0m  Key   \e[32m#{key.capitalize}\e[0m:"
+        cw_s.each do |chord, set|
+          puts "    \e[2mChord   \e[0m#{chord.capitalize}\e[2m   as hole set   #{set}"
+        end
+      end
+    end
+    puts
+    puts "\e[2mHole sets are:"
+    sets.each do |set|
+      puts "  #{set}:  #{$named_hole_sets[set].join(', ')}"
+    end
+    print "\e[0m"
     puts
   end
 end
