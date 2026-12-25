@@ -4636,6 +4636,15 @@ do_test 'id-164: play lick one octave higher' do
   kill_session
 end
 
+do_test 'id-165: tool search-chord' do
+  new_session
+  tms 'harpwise tools search-chords c a d f g b'
+  tms :ENTER
+  wait_for_end_of_harpwise
+  expect { screen[6]['Key   G'] }
+  kill_session
+end
+
 puts
 puts
 

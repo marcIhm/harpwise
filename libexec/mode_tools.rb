@@ -1907,7 +1907,7 @@ END_OF_HEAD
     puts
     sets = ['blow-chord', 'draw-chord']
     # count matches
-    match_cnt = 0
+    full_match_cnt = 0
     key2chord_wanted_and_set = Hash.new {|h,k| h[k] = Array.new}
 
     # When invoked with arguments e.g. f,g the structure will be:
@@ -1958,19 +1958,19 @@ END_OF_HEAD
       
       # check if we have matched all
       if chord_wanted2set.length == notes2chord_wanted.length
-        puts "Keys that match all requested chords:\n\n" if match_cnt == 0
+        puts "Keys that match all requested chords:\n\n" if full_match_cnt == 0
         puts "\e[0m  Key   \e[32m#{$key.capitalize}\e[0m:"
         chord_wanted2set.each do |chord, set|
           puts "    \e[2mChord   \e[0m#{chord.capitalize}\e[2m   as hole set   #{set}"
         end
-        match_cnt += 1
+        full_match_cnt += 1
       end
 
     end  ## $all_harp_keys.each
 
     print "\e[0m"
-    if match_cnt == 0
-      puts "NO KEY has all wanted chords   \e[34m#{chords.map(&:capitalize).join(', ')}\e[0m   with each chord\nbeeing any of the hole sets    \e[34m#{sets.join(', ')}\e[0m"
+    if full_match_cnt == 0
+      puts "\e[1mNO KEY\e[0m has all wanted chords   \e[34m#{chords.map(&:capitalize).join(', ')}\e[0m   with each chord\nbeeing any of the hole sets    \e[34m#{sets.join(', ')}\e[0m"
 
       puts
       puts "However, these are the keys, that match MOST of the wanted chords:"
