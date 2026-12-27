@@ -718,9 +718,9 @@ module ModePrint
     end
 
     if picture_pos != :none
-      if player['image_credit']
-        pending = 'Image Credit:'
-        player['image_credit'].each do |txt|
+      if player['image_credits']
+        pending = 'Image Credits:'
+        player['image_credits'].each do |txt|
           if txt.is_a?(Array)
             links[buff.length] = [txt[1], txt[2]]
             buff << pending + '  ' + txt[0] + ' ' + txt[1]
@@ -736,7 +736,7 @@ module ModePrint
     end
 
     wdth = ( picture_pos == :below ? $term_width - 4 : margin - 3 )
-    hght = [buff.length, $term_height].min - 3  ## do not bleed into image credit
+    hght = [buff.length, $term_height].min - 3  ## do not bleed into image credits
     chafa_common_args += "--size #{wdth}x#{hght} --view-size #{wdth}x#{hght}"
     
     # we always construct a margin, but it might be empty strings only

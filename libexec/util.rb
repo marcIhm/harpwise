@@ -1295,13 +1295,13 @@ class FamousPlayers
         dir = File.dirname(pair[0])
         simple = File.basename(pair[0])
         simpler = simple.gsub(/[^\w\s\-\.]+/, '').gsub(/\s+/, '_')
-        err "Internal error: filename   #{simple}   is assumed to be not as shell-safe as e.g.   #{simpler}   would be; please rename so or similar, e.g.:\n\n  cd #{dir}  ;  mv '#{simple}' #{simpler}  ;  mv '#{simple}.credit' #{simpler}.credit" if simple != simpler
-        # Be picky for stock images: we always want an image credit
-        if pair[0] + '.credit' != pair[1]
-          if pair[0].end_with?('.credit')
-            err "Internal error: credit file #{pair[0]} has no associated image file."
+        err "Internal error: filename   #{simple}   is assumed to be not as shell-safe as e.g.   #{simpler}   would be; please rename so or similar, e.g.:\n\n  cd #{dir}  ;  mv '#{simple}' #{simpler}  ;  mv '#{simple}.credits' #{simpler}.credits" if simple != simpler
+        # Be picky for stock images: we always want an image credits
+        if pair[0] + '.credits' != pair[1]
+          if pair[0].end_with?('.credits')
+            err "Internal error: credits file #{pair[0]} has no associated image file."
           else
-            err "Internal error: no credit file (with added '.credit') found for image file #{pair[0]}"
+            err "Internal error: no credits file (with added '.credits') found for image file #{pair[0]}"
           end
         end
       end
@@ -1310,25 +1310,25 @@ class FamousPlayers
       sorted_info['image'] = [0, 1].map {|i| Dir[pic_dirs[i] + '/*']}.flatten.
                                # convenient for wsl2
                                reject {_1.end_with?('Zone.Identifier')}.
-                               reject {_1.end_with?('.credit')}.
+                               reject {_1.end_with?('.credits')}.
                                sample
-      credit_file = sorted_info['image'] ? sorted_info['image'] + '.credit' : nil
+      credits_file = sorted_info['image'] ? sorted_info['image'] + '.credits' : nil
 
-      # Read and check image credit; ignore for user-supplied pictures
-      if credit_file && File.exist?(credit_file) && !sorted_info['image'].start_with?(pic_dirs[0])
+      # Read and check image credits; ignore for user-supplied pictures
+      if credits_file && File.exist?(credits_file) && !sorted_info['image'].start_with?(pic_dirs[0])
 
-        credit_lines = File.read(credit_file).lines.map do |line|
+        credits_lines = File.read(credits_file).lines.map do |line|
           line.gsub(/[^[:print:]]/,'').gsub(/\s+/,' ').gsub(/^\s+/,'').gsub(/\s+$/,'')
         end.reject {|l| l == ''}
 
         # Check for allowed keys
         ok_keys = %w(Title: Source: License: Attribution:)
         req_keys = %w(Source: License:)
-        is_keys = credit_lines.map {|l| l.split[0]}
-        err "Internal error: one key appears twice in #{credit_file}" unless is_keys == is_keys.uniq
-        err "Internal error: Unknown key in #{credit_file}, none of #{ok_keys}" if is_keys - ok_keys != []
-        err "Internal error: one of rquired keys #{req_keys} is missing in #{credit_file}" if req_keys - is_keys != []
-        sorted_info['image_credit'] = credit_lines.map do |line|
+        is_keys = credits_lines.map {|l| l.split[0]}
+        err "Internal error: one key appears twice in #{credits_file}" unless is_keys == is_keys.uniq
+        err "Internal error: Unknown key in #{credits_file}, none of #{ok_keys}" if is_keys - ok_keys != []
+        err "Internal error: one of rquired keys #{req_keys} is missing in #{credits_file}" if req_keys - is_keys != []
+        sorted_info['image_credits'] = credits_lines.map do |line|
           # If line consists of url with a description, pass it on as an array, that will be
           # convert it to proper terminal link on printing
 
