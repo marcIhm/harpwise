@@ -1,11 +1,42 @@
-mv Annie_Raines/Annie_Raines.jpg.attribution Annie_Raines/Annie_Raines.jpg.credit
-mv Big_Mama_Thornton/Thornton_Big_Mama_01.jpg.attribution Big_Mama_Thornton/Thornton_Big_Mama_01.jpg.credit
-mv Big_Walter_Horton/Big_Walter_Horton_public_domain.jpg.attribution Big_Walter_Horton/Big_Walter_Horton_public_domain.jpg.credit
-mv Charlie_McCoy/Charlie_McCoy_December_2023.jpg.attribution Charlie_McCoy/Charlie_McCoy_December_2023.jpg.credit
-mv Charlie_Musselwhite/Charlie_Musselwhite_7-16-03.jpg.attribution Charlie_Musselwhite/Charlie_Musselwhite_7-16-03.jpg.credit
-mv Gary_Primich/Gary_Primich.jpg.attribution Gary_Primich/Gary_Primich.jpg.credit
-mv George_Harmonica_Smith/George_Harmonica_Smith.jpg.attribution George_Harmonica_Smith/George_Harmonica_Smith.jpg.credit
-mv Howard_Levy/Howard_Levy.jpg.attribution Howard_Levy/Howard_Levy.jpg.credit
-mv Howlin_Wolf/Howlin_Wolf_AABF_1970_JT.jpg.attribution Howlin_Wolf/Howlin_Wolf_AABF_1970_JT.jpg.credit
-mv Little_Walter/Little_Walter_1956.jpg.attribution Little_Walter/Little_Walter_1956.jpg.credit
-mv Sonny_Boy_Williamson_II/Sonny_Boy_Williamnson_II.jpg.attribution Sonny_Boy_Williamson_II/Sonny_Boy_Williamnson_II.jpg.credit
+git mv Adam_Gussow/Adam-publicity-photo_copy.jpg.credit Adam_Gussow/Adam-publicity-photo_copy.jpg.credits
+git mv Alan_Wilson/Alan_Wilson.jpg.credit Alan_Wilson/Alan_Wilson.jpg.credits
+git mv Annie_Raines/Annie_Raines.jpg.credit Annie_Raines/Annie_Raines.jpg.credits
+git mv Big_Mama_Thornton/Thornton_Big_Mama_01.jpg.credit Big_Mama_Thornton/Thornton_Big_Mama_01.jpg.credits
+git mv Big_Walter_Horton/Big_Walter_Horton_public_domain.jpg.credit Big_Walter_Horton/Big_Walter_Horton_public_domain.jpg.credits
+git mv Buddy_Greene/Buddy_Greene.jpg.credit Buddy_Greene/Buddy_Greene.jpg.credits
+git mv Carey_Bell/CareyBell2003.jpg.credit Carey_Bell/CareyBell2003.jpg.credits
+git mv Carlos_del_Junco/Carlos_del_Junco.jpg.credit Carlos_del_Junco/Carlos_del_Junco.jpg.credits
+git mv Charlie_McCoy/Charlie_McCoy_December_2023.jpg.credit Charlie_McCoy/Charlie_McCoy_December_2023.jpg.credits
+git mv Charlie_Musselwhite/Charlie_Musselwhite_7-16-03.jpg.credit Charlie_Musselwhite/Charlie_Musselwhite_7-16-03.jpg.credits
+git mv DeFord_Bailey/DeFord_Bailey.JPG.credit DeFord_Bailey/DeFord_Bailey.JPG.credits
+git mv Gary_Primich/Gary_Primich.jpg.credit Gary_Primich/Gary_Primich.jpg.credits
+git mv George_Harmonica_Smith/George_Harmonica_Smith.jpg.credit George_Harmonica_Smith/George_Harmonica_Smith.jpg.credits
+git mv Greg_Zlap/Greg_Zlap_photo_Aurelien_Escuriol.jpg.credit Greg_Zlap/Greg_Zlap_photo_Aurelien_Escuriol.jpg.credits
+git mv Howard_Levy/Howard_Levy.jpg.credit Howard_Levy/Howard_Levy.jpg.credits
+git mv Howlin_Wolf/Howlin_Wolf_AABF_1970_JT.jpg.credit Howlin_Wolf/Howlin_Wolf_AABF_1970_JT.jpg.credits
+git mv James_Cotton/James_Cotton_Monterey_1981.jpg.credit James_Cotton/James_Cotton_Monterey_1981.jpg.credits
+git mv Jason_Ricci/Jason_Ricci_Stage_3.jpg.credit Jason_Ricci/Jason_Ricci_Stage_3.jpg.credits
+git mv Jean-Jacques_Milteau/JJ-Milteau-Paris-2006-07-08-pic23.jpg.credit Jean-Jacques_Milteau/JJ-Milteau-Paris-2006-07-08-pic23.jpg.credits
+git mv Jimmy_Reed/Jimmy_Reed_Vee-Jay_press_photo.jpg.credit Jimmy_Reed/Jimmy_Reed_Vee-Jay_press_photo.jpg.credits
+git mv Joe_Filisko/Joe_Filisko.jpg.credit Joe_Filisko/Joe_Filisko.jpg.credits
+git mv John_Popper/John_Popper_by_Gage_Skidmore.jpg.credit John_Popper/John_Popper_by_Gage_Skidmore.jpg.credits
+git mv Junior_Wells/Junior_Wells_c_1984.jpg.credit Junior_Wells/Junior_Wells_c_1984.jpg.credits
+git mv Kim_Wilson/KimWilson1996.jpg.credit Kim_Wilson/KimWilson1996.jpg.credits
+git mv Larry_Adler/Larry_Adler_City_center_NYC_January_1947_Gottlieb_00031.jpg.credit Larry_Adler/Larry_Adler_City_center_NYC_January_1947_Gottlieb_00031.jpg.credits
+git mv Lee_Oskar/Lee_Oskar_1976_press_photo.png.credit Lee_Oskar/Lee_Oskar_1976_press_photo.png.credits
+git mv Little_Walter/Little_Walter_1956.jpg.credit Little_Walter/Little_Walter_1956.jpg.credits
+git mv Magic_Dick/MagicDPerforming.jpg.credit Magic_Dick/MagicDPerforming.jpg.credits
+git mv Mark_Hummel/Mark_Hummel_live_2003.jpg.credit Mark_Hummel/Mark_Hummel_live_2003.jpg.credits
+git mv Paul_Butterfield/Paul_Butterfield_79.jpg.credit Paul_Butterfield/Paul_Butterfield_79.jpg.credits
+git mv Phil_Wiggins/Cephasandwiggins.jpg.credit Phil_Wiggins/Cephasandwiggins.jpg.credits
+git mv Rick_Estrin/Rick_Estrin_2007.jpg.credit Rick_Estrin/Rick_Estrin_2007.jpg.credits
+git mv Rod_Piazza/HoneyAndRodPiazzaOct152007.jpg.credit Rod_Piazza/HoneyAndRodPiazzaOct152007.jpg.credits
+git mv Son_of_Dave/Son_of_dave_byline.JPG.credit Son_of_Dave/Son_of_dave_byline.JPG.credits
+git mv Sonny_Boy_Williamson/John_Lee_Williamson.jpg.credit Sonny_Boy_Williamson/John_Lee_Williamson.jpg.credits
+git mv Sonny_Boy_Williamson_II/Sonny_Boy_Williamnson_II.jpg.credit Sonny_Boy_Williamson_II/Sonny_Boy_Williamnson_II.jpg.credits
+git mv Sonny_Terry/Sonny_Terry_at_the_Nambassa_3_day_Music_Alternatives_festival_New_Zealand_1981_Photographer_Michael_Bennetts.jpg.credit Sonny_Terry/Sonny_Terry_at_the_Nambassa_3_day_Music_Alternatives_festival_New_Zealand_1981_Photographer_Michael_Bennetts.jpg.credits
+git mv Steve_Baker/Steve_Baker.jpg.credit Steve_Baker/Steve_Baker.jpg.credits
+git mv Stevie_Wonder/SWonderBSTHyde060719-72_cropped.jpg.credit Stevie_Wonder/SWonderBSTHyde060719-72_cropped.jpg.credits
+git mv Sugar_Blue/SugarBlue1988.jpg.credit Sugar_Blue/SugarBlue1988.jpg.credits
+git mv Toots_Thielemans/Toots_thielemans.jpg.credit Toots_Thielemans/Toots_thielemans.jpg.credits
+git mv William_Clarke/Bluesnews_Ausgabe_01.jpg.credit William_Clarke/Bluesnews_Ausgabe_01.jpg.credits
