@@ -80,7 +80,7 @@ Overview of 'harpwise print':
       which however has a more relaxed way of specifying the jam.
       See there for details.
 
-    - chart,charts:
+    - chart, charts:
       Print harmonica chart, just like "harpwise tools chart"
 
 

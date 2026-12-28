@@ -362,7 +362,7 @@ overflow: auto;
 </div>
 </div>
 <p>
-<i>Version  6.44.5</i>
+<i>Version  6.46.2</i>
 </p>
 <div id="outline-container-org0000000" class="outline-2">
 <h2 id="org0000000">Introduction</h2>
@@ -2237,7 +2237,7 @@ trigger the recording explicitly).
 <h3 id="org0000032">Overview of 'harpwise tools'</h3>
 <div class="outline-text-3" id="text-org0000032">
 <p>
-The mode 'tools' offers 27 utilities, which can be broadly
+The mode 'tools' offers 28 utilities, which can be broadly
 categorized into two groups:
 </p>
 
@@ -2331,6 +2331,12 @@ calculate and print interval between two notes or holes</li>
 
 <li>chords:
 print chords i, iv and v for current key</li>
+
+<li>search-chords:
+expects one or multiple major chord (e.g. C) as arguments; then
+goes through harps of all keys, checking which key (harp) can play
+all these chord with the hole-sets 'blow-chord' or 'draw-chord'
+(which are typically +123 or -123)</li>
 
 <li>transcribe:
 transcribe given audio-file approximately</li>

@@ -2846,7 +2846,7 @@ do_test 'id-84: print player info with picture' do
   dump = read_testing_dump('end')
   expect { screen[20]['Please find text above image.'] }
   nlines = dump[:testing_custom_hash][:player_picture_length]
-  expect(nlines) { nlines == 23 }
+  expect(nlines) { nlines == 22 }
   kill_session
 end
 
@@ -2871,8 +2871,8 @@ do_test 'id-85: print info about a specifc player' do
   sleep 2
   tms '1'
   sleep 2
-  expect { screen[5]['Aleck Rice Miller'] }
-  expect { screen[19]['You may store player images'] }
+  expect { screen[3]['Aleck Rice Miller'] }
+  expect { screen[18]['Title: Prairie Road Cemetery (Tutwiler, Mississippi). Grave of Sonny Boy'] }
   kill_session
 end
 
@@ -4642,6 +4642,15 @@ do_test 'id-165: tool search-chord' do
   tms :ENTER
   wait_for_end_of_harpwise
   expect { screen[6]['Key   G'] }
+  kill_session
+end
+
+do_test 'id-166: error on invalid environment' do
+  new_session
+  tms 'HARPWISE_X=1 harpwise --version'
+  tms :ENTER
+  wait_for_end_of_harpwise
+  expect { screen[20]['ERROR: Unknown environment-variable HARPWISE_X; it is none of those'] }
   kill_session
 end
 

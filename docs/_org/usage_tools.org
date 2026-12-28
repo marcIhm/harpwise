@@ -1,6 +1,6 @@
 ** Overview of 'harpwise tools'
 
-  The mode 'tools' offers 27 utilities, which can be broadly
+  The mode 'tools' offers 28 utilities, which can be broadly
   categorized into two groups:
 
   - Transform the given hole or note-material in various ways
@@ -82,6 +82,12 @@
 
     - chords:
       print chords i, iv and v for current key
+
+    - search-chords:
+      expects one or multiple major chord (e.g. C) as arguments; then
+      goes through harps of all keys, checking which key (harp) can play
+      all these chord with the hole-sets 'blow-chord' or 'draw-chord'
+      (which are typically +123 or -123)
 
     - transcribe:
       transcribe given audio-file approximately

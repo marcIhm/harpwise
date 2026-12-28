@@ -581,6 +581,7 @@ module ModePrint
           key = $ctl_kb_queue.deq
           Interact::make_term_cooked
           puts
+          puts
           return if key == 'q'
         end
       end
@@ -718,11 +719,15 @@ module ModePrint
     end
 
     if picture_pos != :none
+      # eventually pad / fill buff up to term_height to have more room for picture; note,
+      # that we have chosen to do this maxing only for ascii-pictures to get more details
+      if picture_pos == :margin && $conf[:chafa_does_ascii]
+        buff.append(*Array.new([$term_height - 4 -
+                                (player['image_credits'] || []).length -
+                                buff.length, 0].max,
+                               ''))
+      end
       if player['image_credits']
-        # eventually pad / fill buff up to term_height to have more room for picture
-        unless picture_pos == :below
-          ($term_height - 4 - player['image_credits'].length - buff.length).times {buff << ''}
-        end
         # append credits while handling links
         pending = 'Image Credits:'
         player['image_credits'].each do |txt|
@@ -740,10 +745,10 @@ module ModePrint
                   '  ' + $players.picture_dir_user[player['name']])
     end
 
+    # This needs to be in accord with calculation of mpad below
     wdth = ( picture_pos == :below ? $term_width - 4 : margin - 3 )
-    hght = [buff.length, $term_height].min - 1  ## do not bleed into image title
-    chafa_common_args += "--size #{wdth}x#{hght} --view-size #{wdth}x#{hght}"
-    
+    hght = [buff.length, $term_height].min - 3  ## do not overlap image title or attribution
+    chafa_common_args += "--size #{wdth}x#{hght} --view-size #{wdth}x#{hght} --align center"
     # we always construct a margin, but it might be empty strings only
     margin_txt_is_picture = false
     margin_txt = case picture_pos
@@ -754,8 +759,12 @@ module ModePrint
                  when :margin
                    if $conf[:chafa_does_ascii]
                      margin_txt_is_picture = true
-                     width = margin - 3
-                     height = [buff.length, $term_height].min - 2
+                     # Remark: We know the hight (in chars) of this picture, but we do not
+                     # know its actual width, because it is certainly more narrow than the
+                     # number of chars per line (which include contrl chars).
+                     #
+                     # However: Aligning the picture vertically reduces the chance of
+                     # unwanted overlap with title
                      lines = Util::sys("chafa #{chafa_common_args} #{player['image']}").lines.map(&:chomp)
                      $testing_custom_hash[:player_picture] = lines if $testing_what == :chafa_ascii
                      lines
@@ -775,17 +784,20 @@ module ModePrint
     buff.zip(margin_txt).each_with_index do |pair, idx|
       btxt, mtxt = pair
       
-      # First do some calculations to fill up horizontally
-      
-      fill = $term_width -
+      # First do some calculations and fill up horizontally
+
+      # Number of chars to insert into this line to get the same starting point for
+      # margin-text over all lines. This needs to be in accord with calculation of
+      # image-width for chafa_common_args above.
+      mpad = $term_width -
              btxt.length -
-             (margin_txt_is_picture ? (margin - 1) : mtxt.length)
-      if fill >= 0
-        btxt += ' ' * fill
+             (margin_txt_is_picture ? (margin - 2) : mtxt.length)
+      if mpad >= 0
+        btxt += ' ' * mpad
       else
         # margin text (most likely image) overlaps with some of our text
         if idx < margin_content_lines
-          btxt[fill .. -1] = ''
+          btxt[mpad .. -1] = ''
         else
           btxt
         end

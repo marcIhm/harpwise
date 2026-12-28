@@ -30,6 +30,28 @@ module Cfg
     $testing_custom_hash = {}
     $testing_custom_array = []
     $warned_for_short_rec = false
+    $harpwise_env_vars = {'HARPWISE_INHERITED_FLAVOUR_COLLECTION' => 'set by \'harpwise quiz\' itself to preserve information on restart',
+                          'HARPWISE_COMMAND' => 'used when harpwise wants to show, how to invoke itself; if you use an alias (e.g. \'hw\') you might want to set this',
+                          'HARPWISE_TESTING' => 'testing is under way: data should be taken from ~/harpwise_testing; dumps should be generated; logs written',
+                          'HARPWISE_RESTARTED' => 'in mode quiz and jamming, handle restarts more silent',
+                          'HARPWISE_CHAFA_DO_ASCII' => 'when printing player pictures with chafa, generate ascii-output for testing',
+                          'HARPWISE_RESTARTED_PROMPT' => 'related to signal handling in mode jamming',
+                          'HARPWISE_PLAYERS_NO_SHUFFLE' => 'when printing players, do not shuffle; used for testing'}
+    ENV.each do |var, _|
+      next unless var['HARPWISE']
+      next if $harpwise_env_vars[var]
+      puts
+      puts "Allowed environment variables with their respective description:"
+      puts
+      $harpwise_env_vars.each do |key, desc|
+        puts "  \e[1m#{key}\e[2m  --  #{desc}\e[0m"
+      end
+      puts
+      puts "Please note, that most of these vars (except for HARPWISE_COMMAND) are used internally or for testing"
+      err "Unknown environment-variable #{var}; it is none of those listed above."
+    end
+      
+                 
 
     # two more entries will be set in find_and_check_dirs_early
     $early_conf = Hash.new
