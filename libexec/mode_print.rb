@@ -576,7 +576,7 @@ module ModePrint
 
         if idx < all_players.length - 1
           Interact::make_term_immediate
-          puts "\e[2m#{idx + 1} of #{all_players.length}; press any key for next Player or 'q' to quit ...\e[0m"
+          print "\e[2m#{idx + 1} of #{all_players.length}; press any key for next Player or 'q' to quit ...\e[0m"
           $ctl_kb_queue.clear
           key = $ctl_kb_queue.deq
           Interact::make_term_cooked
@@ -719,6 +719,11 @@ module ModePrint
 
     if picture_pos != :none
       if player['image_credits']
+        # eventually pad / fill buff up to term_height to have more room for picture
+        unless picture_pos == :below
+          ($term_height - 4 - player['image_credits'].length - buff.length).times {buff << ''}
+        end
+        # append credits while handling links
         pending = 'Image Credits:'
         player['image_credits'].each do |txt|
           if txt.is_a?(Array)
@@ -736,7 +741,7 @@ module ModePrint
     end
 
     wdth = ( picture_pos == :below ? $term_width - 4 : margin - 3 )
-    hght = [buff.length, $term_height].min - 3  ## do not bleed into image credits
+    hght = [buff.length, $term_height].min - 1  ## do not bleed into image title
     chafa_common_args += "--size #{wdth}x#{hght} --view-size #{wdth}x#{hght}"
     
     # we always construct a margin, but it might be empty strings only
@@ -770,7 +775,7 @@ module ModePrint
     buff.zip(margin_txt).each_with_index do |pair, idx|
       btxt, mtxt = pair
       
-      # First do some calculations to fill up
+      # First do some calculations to fill up horizontally
       
       fill = $term_width -
              btxt.length -
@@ -836,6 +841,7 @@ module ModePrint
 
     if picture_pos == :below
       lines = Util::sys("chafa #{chafa_common_args} #{player['image']}").lines
+      puts
       puts lines
       puts "\e[2mPlease find text above image.\e[0m"
       $testing_custom_hash[:player_picture_length] = lines.length if $testing_what == :chafa_ascii
