@@ -23,6 +23,8 @@ features than pulseaudio but might be more robust on your system.
 If this variable proofs useful, you may want to persist it in
 your .bashrc or equiv.
 
+Please note, that some drivers may need to be installed first;
+read on for an example.
 
 Problems with audio driver
 --------------------------
@@ -36,6 +38,9 @@ sox shows possible values for this when invoked without arguments;
 just search for the line 'AUDIO DEVICE DRIVERS'. Possible values
 might be 'alsa oss ossdsp pulseaudio' (linux) or 'coreaudio'
 (macOS).
+
+Linux-users may need to install additional drivers, e.g. via
+'apt install libsox-fmt-alsa' (debian/ubuntu). 
 
 So e.g. on linux setting and exporting AUDIODRIVER=alsa or
 AUDIODRIVER=pulseaudio might help. Sox does not directly support

@@ -30,24 +30,24 @@ module Cfg
     $testing_custom_hash = {}
     $testing_custom_array = []
     $warned_for_short_rec = false
-    $harpwise_env_vars = {'HARPWISE_INHERITED_FLAVOUR_COLLECTION' => 'set by \'harpwise quiz\' itself to preserve information on restart',
-                          'HARPWISE_COMMAND' => 'used when harpwise wants to show, how to invoke itself; if you use an alias (e.g. \'hw\') you might want to set this',
-                          'HARPWISE_TESTING' => 'testing is under way: data should be taken from ~/harpwise_testing; dumps should be generated; logs written',
+    $harpwise_env_vars = {'HARPWISE_COMMAND' => 'used when harpwise wants to show, how to invoke itself; if you use an alias (e.g. \'hw\') you might want to set this',
+                          'HARPWISE_TESTING' => 'testing is under way: data is taken from ~/harpwise_testing; dumps are generated; logs written',
+                          'HARPWISE_CHAFA_DO_ASCII' => 'when printing player pictures with chafa, generate ascii-output',                          
+                          'HARPWISE_PLAYERS_NO_SHUFFLE' => 'when printing players, do not shuffle; used for testing',
+                          'HARPWISE_INHERITED_FLAVOUR_COLLECTION' => 'set in mode quiz to pass on information on restart',
                           'HARPWISE_RESTARTED' => 'in mode quiz and jamming, handle restarts more silent',
-                          'HARPWISE_CHAFA_DO_ASCII' => 'when printing player pictures with chafa, generate ascii-output for testing',
-                          'HARPWISE_RESTARTED_PROMPT' => 'related to signal handling in mode jamming',
-                          'HARPWISE_PLAYERS_NO_SHUFFLE' => 'when printing players, do not shuffle; used for testing'}
+                          'HARPWISE_RESTARTED_PROMPT' => 'used during signal handling in mode jamming'}
     ENV.each do |var, _|
       next unless var['HARPWISE']
       next if $harpwise_env_vars[var]
       puts
-      puts "Allowed environment variables with their respective description:"
+      puts "Accepted environment variables with their respective description:"
       puts
       $harpwise_env_vars.each do |key, desc|
         puts "  \e[1m#{key}\e[2m  --  #{desc}\e[0m"
       end
       puts
-      puts "Please note, that most of these vars (except for HARPWISE_COMMAND) are used internally or for testing"
+      puts "Please note, that these vars (except for HARPWISE_COMMAND) are used internally or for testing only"
       err "Unknown environment-variable #{var}; it is none of those listed above."
     end
       
