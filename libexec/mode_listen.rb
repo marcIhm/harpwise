@@ -281,7 +281,7 @@ module ModeListen
       if $ctl_mic[:journal_short]
         Interact::clear_area_comment
         puts "\e[#{$lines[:comment_tall] + 1}H\e[J\n  \e[2mJournal without durations, e.g for cut and paste:\e[0m\n\n"
-        puts $journal.reject {|x| Theory::musical_event?(x, :secs)}.join('  ')
+        puts $journal.reject {|x| Theory::musical_event?(x, :secs)}.join(' ')
         puts "\n\e[2m  any key to continue ...\e[2m"
         $ctl_kb_queue.clear
         $ctl_kb_queue.deq
