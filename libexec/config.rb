@@ -594,9 +594,12 @@ module Cfg
       end
     end
 
-    $journal = Array.new
-    # is journaling of all holes played ongoing ?
-    $journal_all = true
+    unless $journal
+      # do not globber journal on repeated init
+      $journal = Array.new
+      # is journaling of all holes played ongoing ?
+      $journal_all = true
+    end
     $journal_minimum_duration = 0.2
     # filenames for user-readable persistant data
     $journal_file = "#{$dirs[:data]}/journal_#{$type}.txt"

@@ -279,15 +279,25 @@ module ModeListen
       end
 
       if $ctl_mic[:journal_short]
-        Interact::clear_area_comment
-        puts "\e[#{$lines[:comment_tall] + 1}H\e[J\n  \e[2mJournal without durations, e.g for cut and paste:\e[0m\n\n"
-        puts $journal.reject {|x| Theory::musical_event?(x, :secs)}.join(' ')
-        puts "\n\e[2m  any key to continue ...\e[2m"
-        $ctl_kb_queue.clear
-        $ctl_kb_queue.deq
-        $freqs_queue.clear
-        $ctl_mic[:journal_short] = false
-        Interact::clear_area_comment
+        spc = ' '
+        key = nil
+        begin
+          Interact::clear_area_comment
+          puts "\e[#{$lines[:comment_tall] + 1}H\e[J\n  \e[2mJournal without durations, e.g for cut and paste:\e[0m\n\n"
+          if $journal.length == 0
+            puts "     \e[2mNo journal yet.\e[0m"
+          else
+            puts $journal.reject {|x| Theory::musical_event?(x, :secs)}.join(spc)
+          end
+          puts(key == 'TAB' ? "\n\e[2m  (same holes, different spacing)" : '')
+          puts "\e[2m  TAB to toggle spacing, any other key to continue ...\e[2m"
+          $ctl_kb_queue.clear
+          key = $ctl_kb_queue.deq
+          spc = (spc == ' ' ? '  ' : ' ') if key == 'TAB'
+          $freqs_queue.clear
+          $ctl_mic[:journal_short] = false
+          Interact::clear_area_comment
+        end while key == 'TAB'
       end
 
       if $ctl_mic[:journal_recall]
