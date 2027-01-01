@@ -1329,6 +1329,7 @@ module ModeQuiz
     $q_class2colls[self] = %w[mic]
 
     attr_accessor :explicit_choices, :hole_to_hit
+    @@explicit_choices = []
 
     def self.describe_difficulty
       if @@explicit_choices.length > 0
@@ -1342,7 +1343,6 @@ module ModeQuiz
     
     def initialize _first_round
       super _first_round
-      @@explicit_choices ||= []
       choose_hole
     end
 
@@ -2504,8 +2504,8 @@ module ModeQuiz
 
     def self.describe_difficulty
       Flavour.difficulty_head + ', taking ' +
-        if @hole_set
-          "only holes from set '#{@hole_set}'"
+        if $opts[:difficulty] == :easy
+          "only holes from a hole set"
         else
           'all holes of harp'
         end
@@ -2651,7 +2651,7 @@ module ModeQuiz
     end
 
     def issue_question
-      puts "\e[34mSee the mapping of holes to notes below, pick the hidden note\n\n"
+      puts "\e[34mGiven the mapping of holes to notes below, pick the hidden note\n\n"
       print_mapping no_semis: true, sets: [@hs_name], hide_note: @solution
       puts "\e[0m\n"
       puts "\e[2m" + self.class.describe_difficulty + "\e[0m"
