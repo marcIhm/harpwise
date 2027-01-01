@@ -816,7 +816,7 @@ module Interact
     puts "          \e[0m\e[32m0\e[0m\e[2m: save, then delete whole journal; use here too"
     puts " \e[0m\e[34mAnywhere, anytime\e[0m\e[2m        \e[0m\e[32mj\e[0m\e[2m: invoke journal-menu and switch comment"
 
-    print "\e[0m\e[2m Type one of the keys above for action, any other to leave; \e[0m\e[32mthen play\e[0m\e[2m ...\e[K"
+    print "\e[0m\e[2m Type one of the keys above or any other (e.g. \e[0m\e[32mSPACE\e[0m\e[2m) to leave; \e[0m\e[32mthen play\e[0m\e[2m ...\e[K"
     char = $ctl_kb_queue.deq
     case char
     when 'j'

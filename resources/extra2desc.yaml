@@ -208,9 +208,12 @@ quiz:
     flavours, that revolve around intervals
   layout: |
     flavours, that deal with the layout (holes to notes) of the harp
-  players: |
+  players-details: |
     harpwise shows details about a famous player and asks for his or
     her name
+  players-pictures: |
+    harpwise shows the picture (if availble) of a famous player and
+    asks for his or her name
   hear-scale: |
     harpwise plays the holes of a scale and asks for its name
   not-in-scale: |

@@ -2295,7 +2295,7 @@ module ModeQuiz
     end
   end
 
-  class Players < Flavour
+  class PlayersDetails < Flavour
     $q_class2colls[self] = %w[silent no-mic]
 
     def initialize first_round
@@ -2349,6 +2349,49 @@ module ModeQuiz
 
     def help2_desc
       ['.help-more-info', 'Show additional information about player']
+    end
+  end
+
+  class PlayersPictures < Flavour
+    $q_class2colls[self] = %w[silent no-mic]
+
+    def initialize first_round
+      super
+
+      $players ||= FamousPlayers.new
+
+      @players_w_images = $players.structured.keys.select {|nm| $players.structured[nm]['image']}
+      begin
+        @solution = @players_w_images.sample
+      end while @@prevs.include?(@solution)
+      @@prevs << @solution
+      @@prevs.shift if @@prevs.length > 2
+
+      # take 8 players to choose from
+      @choices = (($players.structured.keys - [@solution]).sample(7) + [@solution]).shuffle
+      @@choices = @choices_orig = @choices.clone
+
+      @structured = $players.structured[@solution]
+      @prompt = 'Enter the name of the player shown above:'
+
+      wdth = $term_width - 4
+      hght = $conf[:chafa_does_ascii] ? $term_height - 2 : ($term_height / 2 - 2).to_i
+      @chafa_args = $conf[:chafa_default_args] + "--size #{wdth}x#{hght} --view-size #{wdth}x#{hght} --align center"
+      
+
+    end
+
+    def self.describe_difficulty
+      "One of #{@@choices.length} of players (chosen at random from a total of #{@players_w_images.length} with images)"
+    end
+
+    def after_solve
+      puts
+      ModePrint::print_player $players.structured[@solution]
+    end
+
+    def issue_question
+      print Util::sys("chafa #{@chafa_args} #{$players.structured[@solution]['image']}")
     end
   end
 

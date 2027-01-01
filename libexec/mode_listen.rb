@@ -131,7 +131,7 @@ module ModeListen
                              else
                                "   \e[2mPlay and use RETURN to add hole beeing played, BACKSPACE to remove"
                              end,
-                             "   \e[2mType 'j' for menu with commands and toggles, e.g. journal-all\e[0m"]
+                             "   \e[2mType \e[0mj\e[2m for menu with commands and toggles, e.g. journal-all\e[0m"]
                    end
                    if jlen_refresh_comment_cache != journal_length || $ctl_mic[:update_comment]
                      jlen_refresh_comment_cache = journal_length

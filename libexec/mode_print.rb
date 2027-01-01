@@ -660,18 +660,6 @@ module ModePrint
 
   def print_player player, highlight: nil, in_loop: false
 
-    # For easy testing of both cases, image and symbols
-    hw_chf_asc = 'HARPWISE_CHAFA_DO_ASCII'
-    ENV.keys
-      .select {|k| k.start_with?('HARPWISE_CHAFA_') && k != hw_chf_asc}
-      .then {|ks| err "The only recognized environment regarding chafa is: #{hw_chf_asc}, not #{ks}" if ks.length > 0}
-    if $testing_what == :chafa_ascii || ENV[hw_chf_asc]
-      $conf[:chafa_does_ascii] = true
-      chafa_common_args = '--format symbols '
-    else
-      chafa_common_args = ''
-    end
-    
     txtwidth = 0
     margin = nil
     cols = Hash.new {|h,k| h[k] = ["\e[0m", "\e[0m"]}
@@ -748,7 +736,7 @@ module ModePrint
     # This needs to be in accord with calculation of mpad below
     wdth = ( picture_pos == :below ? $term_width - 4 : margin - 3 )
     hght = [buff.length, $term_height].min - 3  ## do not overlap image title or attribution
-    chafa_common_args += "--size #{wdth}x#{hght} --view-size #{wdth}x#{hght} --align center"
+    chafa_common_args = $conf[:chafa_default_args] + "--size #{wdth}x#{hght} --view-size #{wdth}x#{hght} --align center"
     # we always construct a margin, but it might be empty strings only
     margin_txt_is_picture = false
     margin_txt = case picture_pos

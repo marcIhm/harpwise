@@ -32,7 +32,7 @@ module Cfg
     $warned_for_short_rec = false
     $harpwise_env_vars = {'HARPWISE_COMMAND' => 'used when harpwise wants to show, how to invoke itself; if you use an alias (e.g. \'hw\') you might want to set this',
                           'HARPWISE_TESTING' => 'testing is under way: data is taken from ~/harpwise_testing; dumps are generated; logs written',
-                          'HARPWISE_CHAFA_DO_ASCII' => 'when printing player pictures with chafa, generate ascii-output',                          
+                          'HARPWISE_CHAFA_DO_ASCII' => 'when printing player pictures with chafa, generate ascii-output',
                           'HARPWISE_PLAYERS_NO_SHUFFLE' => 'when printing players, do not shuffle; used for testing',
                           'HARPWISE_INHERITED_FLAVOUR_COLLECTION' => 'set in mode quiz to pass on information on restart',
                           'HARPWISE_RESTARTED' => 'in mode quiz and jamming, handle restarts more silent',
@@ -702,8 +702,16 @@ module Cfg
     conf[:term_min_width] = 75
     conf[:term_min_height] = 24
 
-    # chafas choice in our terminal; images can be either displayed as ascii or as pixels
+    # write down chafas choice in our terminal; images can be either displayed as ascii or as pixels
     conf[:chafa_does_ascii] = Util::sys("chafa #{$dirs[:install]}/resources/1x1.jpg --symbols space --colors none")[0] == ' '
+    # but maybe override chafas own intentions
+    if $testing_what == :chafa_ascii || ENV['HARPWISE_CHAFA_DO_ASCII']
+      conf[:chafa_does_ascii] = true
+      conf[:chafa_default_args] = '--format symbols '
+    else
+      conf[:chafa_default_args] = ''
+    end
+
     
     # Handle some special cases
     # gracefully handle common plural/singular-mingling

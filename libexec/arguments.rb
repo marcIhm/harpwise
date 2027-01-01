@@ -28,7 +28,7 @@ module Args
       puts
       puts "harpwise version   #{$version}"
       puts
-      puts '    Copyright (c) 2021-2026 by Marc Ihm (marc@ihm.name)'
+      puts '    Copyright (c) 2021-2027 by Marc Ihm (marc@ihm.name)'
       puts
       puts "Subject to the MIT License, type 'harpwise --license' for details"
       puts

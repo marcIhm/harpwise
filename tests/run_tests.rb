@@ -433,7 +433,7 @@ usage_types.keys.each_with_index do |mode, idx|
                      'licks' => [5, "The mode 'licks' helps to learn and memorize licks."],
                      'play' => [5, "The mode 'play' takes its arguments"],
                      'print' => [5, 'and prints them with additional'],
-                     'tools' => [5, "The mode 'tools' offers 27 utilities"],
+                     'tools' => [5, "The mode 'tools' offers 28 utilities"],
                      'develop' => [5, 'This mode is useful only for the maintainer or developer'],
                      'jamming' => [5, 'Scripted jamming along a backing track'] }
 
@@ -2251,7 +2251,7 @@ do_test 'id-58: listen with journal on request, recall later' do
   expect { File.exist?(journal_file) }
   tms 'j'
   sleep 2
-  tms :C_U
+  tms '0'
   sleep 1
   expect { screen[-7]['No journal yet to show'] }
   tms 'j'
@@ -2273,7 +2273,7 @@ do_test 'id-59: listen and edit journal' do
   sleep 1
   tms 'j'
   tms 'a'
-  tms :C_U
+  tms '0'
   tms :ENTER
   tms :ENTER
   sleep 1
@@ -2850,7 +2850,6 @@ do_test 'id-84: print player info with picture' do
   kill_session
 end
 
-
 ENV['HARPWISE_TESTING'] = '1'
 
 do_test 'id-84a: print list of players' do
@@ -2983,13 +2982,14 @@ do_test 'id-88a: jamming mission and timer' do
   kill_session
 end
 
-do_test 'id-89: quiz-flavour random' do
+do_test 'id-89: quiz-flavour players-details' do
   new_session
-  tms 'harpwise quiz players'
+  tms 'harpwise quiz players-details'
   tms :ENTER
   sleep 2
-  expect { screen.any? {|l| l['Quiz Flavour is:'] }}
-  expect { screen.any? {|l| l['Press any key to start'] }}
+  expect { screen.any? {|l| l['Quiz Flavour is:   players-details'] }}
+  tms :ENTER
+  expect { screen.any? {|l| l['Asking for the name of the player with'] }}
   sleep 1
   tms :C_z  ## CTRL-Z
   sleep 2
@@ -2997,6 +2997,30 @@ do_test 'id-89: quiz-flavour random' do
   expect { screen.any? {|l| l['Starting over with a different flavour due to signal ctrl-z'] }}
   kill_session
 end
+
+ENV['HARPWISE_TESTING'] = 'chafa_ascii'
+ENV['HARPWISE_TESTING'] = 'chafa_ascii'
+
+do_test 'id-89a: quiz-flavour players-pictures' do
+  new_session
+  tms 'harpwise quiz players-pictures'
+  tms :ENTER
+  sleep 2
+  tms :ENTER
+  # Content of image (if printed as ascii to tmux) appears as somewhat random chars, e.g. like
+  # below; (so image display does not seem to work for us in tmux)
+  #
+  #  ._f..\"`'#.~`K:\"_:'`.^'-_yW:L.'-=FfF?`_?\"__,Lgfy_'=~M___~`~yy,``L2&C' so we our check
+  #
+  #  therefore our test cannot be very specific and we just check for a rectangle of chars
+  #  on the screen.
+  expect { screen[5].strip.length > 5 }
+  expect { screen[5..8].map {|l| l.strip.length}.uniq.length == 1 }
+  expect { screen[16]['Enter the name of the player shown above:'] }
+  kill_session
+end
+
+ENV['HARPWISE_TESTING'] = '1'
 
 do_test 'id-90: quiz-flavour play-scale' do
   new_session
@@ -3460,9 +3484,9 @@ do_test 'id-108: quiz-flavour tell-inter' do
   kill_session
 end
 
-do_test 'id-109: quiz-flavour players' do
+do_test 'id-109: quiz-flavour players-details' do
   new_session
-  tms 'harpwise quiz players --difficulty easy'
+  tms 'harpwise quiz players-details --difficulty easy'
   tms :ENTER
   sleep 2
   tms :ENTER
@@ -3615,13 +3639,13 @@ do_test 'id-113a: quiz-flavour choose' do
   tms 'harpwise quiz choose'
   tms :ENTER
   sleep 1
-  expect { screen[16]['Please choose among 23 (all) flavours and 7 collections'] }
+  expect { screen[16]['Please choose among 24 (all) flavours and 7 collections'] }
   tms 'silent'
   tms :ENTER
   expect { screen[18..22].any? {|l| l['another random flavour (silent)'] }}
   sleep 1
   tms :TAB
-  expect { screen[16]['Please choose among 8 (silent) flavours and 7 collections'] }
+  expect { screen[16]['Please choose among 9 (silent) flavours and 7 collections'] }
   kill_session
 end
 
@@ -4614,7 +4638,7 @@ do_test 'id-163: listen to low harp' do
   tms :ENTER
   tms 'j'
   tms 'a'
-  tms :C_U
+  tms '0'
   wait_for_start_of_pipeline
   sleep 1
   tms :ENTER

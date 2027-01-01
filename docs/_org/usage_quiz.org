@@ -12,7 +12,7 @@
   harpwise, e.g. by pressing ctrl-z.  For a chosen flavour, different
   questions of this flavour are asked in an endless loop.
   
-  There are 32 flavours of quiz
+  There are 33 flavours of quiz
   listed below; however, you do not need to memorize them, as they will be
   explained on the spot when they appear.
 
@@ -43,9 +43,13 @@
     - layout:
       flavours, that deal with the layout (holes to notes) of the harp
 
-    - players:
+    - players-details:
       harpwise shows details about a famous player and asks for his or
       her name
+
+    - players-pictures:
+      harpwise shows the picture (if availble) of a famous player and
+      asks for his or her name
 
     - hear-scale:
       harpwise plays the holes of a scale and asks for its name
