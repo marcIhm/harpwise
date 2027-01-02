@@ -753,6 +753,8 @@ module ModePrint
                      #
                      # However: Aligning the picture vertically reduces the chance of
                      # unwanted overlap with title
+                     #
+                     # Insert image as text into margin-text
                      lines = Util::sys("chafa #{chafa_common_args} #{player['image']}").lines.map(&:chomp)
                      $testing_custom_hash[:player_picture] = lines if $testing_what == :chafa_ascii
                      lines
@@ -823,8 +825,9 @@ module ModePrint
     buff.each_with_index do |line, idx|
       puts line.chomp
       if picture_pos == :margin && !printed && ( heading_line == 1 || idx == buff.length - 1 )
-        if !$conf[:chafa_does_ascii] 
+        if !$conf[:chafa_does_ascii]
           print "\e[#{heading_line};#{txt_width + 2}H"
+          # Print image as grafic into margin-space
           puts Util::sys("chafa #{chafa_common_args} --margin-right 2 #{player['image']}")
           # down to bottom and continue
           print "\e[#{current_line}H"
@@ -840,6 +843,7 @@ module ModePrint
     end
 
     if picture_pos == :below
+      # Print picture below info; either as image or text (chafas choice)
       lines = Util::sys("chafa #{chafa_common_args} #{player['image']}").lines
       puts
       puts lines

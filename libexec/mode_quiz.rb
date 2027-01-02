@@ -2391,6 +2391,17 @@ module ModeQuiz
     end
 
     def issue_question
+      # This code makes room for picture and repositions the cursor;
+      # it has proven to be necessary for KDE Konsole but is not
+      # needed for Windows Terminal
+      sleep 0.05
+      $term_height.times do |i|
+        puts ' ' # Otherwise Windows-Terminal shows no scrolling behaviour (?)
+        sleep 0.01 if i % 2 == 0
+      end
+      puts "\e[H"
+      puts
+      puts
       print Util::sys("chafa #{@chafa_args} #{$players.structured[@solution]['image']}")
     end
   end
