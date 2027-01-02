@@ -5,6 +5,9 @@ name: harpwise
 # See: https://github.com/marcIhm/harpwise
 #  
 
+# Hint: If you are reading the file snapcraft.yaml.erb instead of snapcraft.yaml, the
+# processing from one into the other happens in build.sh
+
 # We require core24 rather than core22, because our minimum ruby-version
 # is 3.1 and core22 only includes 3.0
 base: core24
@@ -53,6 +56,7 @@ parts:
       - sox
       - libsox-fmt-mp3
       - libsox-fmt-pulse
+      - libsox-fmt-alsa
       - libpulse0
       - pulseaudio-utils
       - alsa-utils
@@ -61,8 +65,8 @@ parts:
       - toilet
       - ncurses-base
       - ncurses-term
+      - chafa
       - pv
-      - libsixel-bin
 
 layout:             
   $SNAP/usr/bin/figlet:
